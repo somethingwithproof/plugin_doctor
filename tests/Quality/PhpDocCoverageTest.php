@@ -221,10 +221,7 @@ test('PHPDoc coverage collector flags undocumented reference-returning named fun
 	$tmp = tempnam(sys_get_temp_dir(), 'doctor-phpdoc-');
 	expect($tmp)->not->toBeFalse();
 	file_put_contents($tmp, "<?php\nfunction &undocumented_ref(\$value) {\n\treturn \$value;\n}\n\$closure = function &(\$x) {\n\treturn \$x;\n};\n");
-	try {
-		$violations = doctor_test_collect_phpdoc_violations($tmp, 'fixture.php');
-	} finally {
-		@unlink($tmp);
-	}
+	$violations = doctor_test_collect_phpdoc_violations($tmp, 'fixture.php');
+	@unlink($tmp);
 	expect($violations)->toBe(['fixture.php:2 function undocumented_ref() is missing a PHPDoc block']);
 });

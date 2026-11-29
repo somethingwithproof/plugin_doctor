@@ -72,14 +72,11 @@ test('an exception whose owner or reason cannot be redacted is refused before an
 	$reason = 'password: "' . str_repeat('ab\\"', 50) . '"';
 	$jit = ini_get('pcre.jit');
 	$limit = ini_get('pcre.backtrack_limit');
-	try {
-		ini_set('pcre.jit', '0');
-		ini_set('pcre.backtrack_limit', '5');
-		$refused = doctor_change_acceptance($r, 'database.clock', 'Ops', $reason, time() + 3600);
-	} finally {
-		ini_set('pcre.jit', $jit);
-		ini_set('pcre.backtrack_limit', $limit);
-	}
+	ini_set('pcre.jit', '0');
+	ini_set('pcre.backtrack_limit', '5');
+	$refused = doctor_change_acceptance($r, 'database.clock', 'Ops', $reason, time() + 3600);
+	ini_set('pcre.jit', $jit);
+	ini_set('pcre.backtrack_limit', $limit);
 	$audits = $GLOBALS['doctor_test_pdo']->query('SELECT COUNT(*) FROM plugin_doctor_audit')->fetchColumn();
 	expect($refused)->toBeFalse()->and(doctor_acceptances())->toBe([])->and((int) $audits)->toBe(0)
 		->and(doctor_change_acceptance($r, 'database.clock', 'Ops', $reason, time() + 3600))->toBeTrue();
