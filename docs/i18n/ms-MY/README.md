@@ -1,7 +1,7 @@
-<!-- Source: README.md; SHA256: ee03c7ac68aca21c8155c29b5b43a1f206c2f0c379c8b07bb4113919c18aafde -->
+<!-- Source: README.md; SHA256: fd9c9077ea669ac86f060bf44681843488470fbae5164fe767700a85d407f604 -->
 
 <!-- translations:start -->
-[English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [한국어](../ko-KR/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
+[English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
 <!-- translations:end -->
 
 <h1 align="center">
@@ -53,13 +53,15 @@ Masalah Cacti biasanya muncul sebagai simptom: graf kosong, peninjau (*poller*) 
 | Peranti | Peranti yang didayakan yang sedang tergendala atau dalam pemulihan, tiga peranti yang paling lama tergendala berserta ralat terakhirnya, dan kegagalan apabila kebanyakan peranti tergendala serentak |
 | Peninjau (*Poller*) | Jenis dan selang peninjau, masa sejak peninjau utama selesai kali terakhir, masa jalanan berbanding selang, output peninjau yang tidak pernah sampai ke fail RRD, peninjau jauh yang berhenti melapor, Boost yang terhenti dan konfigurasi Spine yang menunjuk ke pangkalan data yang berbeza |
 
-Setiap semakan mempunyai ID yang stabil, seperti `database.timezone` atau `binary.rrdtool`, supaya skrip boleh merujuk keputusan individu.
+Setiap semakan mempunyai ID yang stabil, seperti `database.timezone` atau `binary.rrdtool`, supaya skrip boleh merujuk keputusan individu. Pemalam yang didayakan boleh menyumbangkan semakan tambahan dan lampiran himpunan sokongan melalui cangkuk `doctor_register_checks`, dan Doctor mendedahkan keupayaan diagnostik baca sahaja kepada `plugin_mcp` melalui `abilities_register`.
 
 ## Peta kod dan ujian
 
 | Tingkah laku | Pelaksanaan | Bukti ujian dalam repositori ini |
 |---|---|---|
-| Semakan diagnostik dan ID laporan yang stabil | [doctor_functions.php](../../../doctor_functions.php) | [DoctorFunctionsTest.php](../../../tests/DoctorFunctionsTest.php), [AssertDoctorReport.php](../../../tests/ci/AssertDoctorReport.php) |
+| Semakan diagnostik dan ID laporan yang stabil | [doctor_functions.php](../../../doctor_functions.php) | [DoctorFunctionsTest.php](../../../tests/DoctorFunctionsTest.php), [DatabaseHealthTest.php](../../../tests/DatabaseHealthTest.php), [AssertDoctorReport.php](../../../tests/ci/AssertDoctorReport.php) |
+| Cangkuk semakan pemalam (`doctor_register_checks`) | [doctor_plugins.php](../../../doctor_plugins.php) | [PluginHooksTest.php](../../../tests/PluginHooksTest.php) |
+| Keupayaan diagnostik MCP (`abilities_register`) | [doctor_abilities.php](../../../doctor_abilities.php) | [AbilitiesTest.php](../../../tests/AbilitiesTest.php) |
 | Akses skop peranan dan laporan web yang disunting | [doctor_access.php](../../../doctor_access.php), [doctor_web.php](../../../doctor_web.php) | [AccessTest.php](../../../tests/AccessTest.php), [WebAccessTest.php](../../../tests/WebAccessTest.php) |
 | Penyiasatan simptom berpandu | [doctor_diagnosis.php](../../../doctor_diagnosis.php) | [DiagnosisTest.php](../../../tests/DiagnosisTest.php) |
 | Kesegaran RRD dan pengendalian tulis tertunda | [doctor_rrd.php](../../../doctor_rrd.php) | [RrdFreshnessTest.php](../../../tests/RrdFreshnessTest.php) |
@@ -129,7 +131,7 @@ Pasang dan dayakan **Cacti Doctor** daripada **Configuration > Plugin Management
 
 ## Bahasa
 
-Doctor disertakan dengan 48 katalog terjemahan bukan bahasa Inggeris di bawah `locales/po/` dan `locales/LC_MESSAGES/` yang merangkumi lokal Broad Tier 1 (`ar-SA`, `de-DE`, `es-ES`, `es-419`, `fr-FR`, `hi-IN`, `id-ID`, `it-IT`, `ja-JP`, `ko-KR`, `nl-NL`, `pl-PL`, `pt-BR`, `ru-RU`, `sv-SE`, `tr-TR`, `uk-UA`, `vi-VN`, `zh-CN`, `zh-TW`), Afrika (`af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`), Asia (`bn-BD`, `fa-IR`, `he-IL`, `mr-IN`, `ms-MY`, `ta-IN`, `te-IN`, `th-TH`, `ur-PK`, `fil-PH`), dan Eropah Tenggara (`bs-BA`, `hr-HR`, `sr-RS`). Cacti memaparkan sesuatu katalog setelah sokongan bahasa dihidupkan (**Configuration > Settings > General > Language Support**) dan pengguna memilih lokal yang didedahkan oleh Cacti dalam pemilih bahasanya; katalog bagi lokal yang belum disenaraikan dalam pemilih Cacti akan berkuat kuasa setelah Cacti menambahnya. Halaman web, tetapan, serta mesej dan teks laporan yang dicetak oleh baris perintah mengikut bahasa Cacti; laporan baris perintah itu sendiri menggunakan bahasa lalai Cacti, yang kekal dalam bahasa Inggeris melainkan anda menukarnya.
+Doctor disertakan dengan 53 katalog terjemahan bukan bahasa Inggeris di bawah `locales/po/` dan `locales/LC_MESSAGES/` yang merangkumi lokal Broad Tier 1 (`ar-SA`, `de-DE`, `es-ES`, `es-419`, `fr-FR`, `hi-IN`, `id-ID`, `it-IT`, `ja-JP`, `ko-KR`, `nl-NL`, `pl-PL`, `pt-BR`, `pt-PT`, `ru-RU`, `sv-SE`, `tr-TR`, `uk-UA`, `vi-VN`, `zh-CN`, `zh-TW`), Afrika (`af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`), Asia (`bn-BD`, `fa-IR`, `he-IL`, `mr-IN`, `ms-MY`, `ta-IN`, `te-IN`, `th-TH`, `ur-PK`, `fil-PH`), dan Eropah Tenggara (`bg-BG`, `bs-BA`, `el-GR`, `hr-HR`, `ka-GE`, `lv-LV`, `sr-RS`). Cacti memaparkan sesuatu katalog setelah sokongan bahasa dihidupkan (**Configuration > Settings > General > Language Support**) dan pengguna memilih lokal yang didedahkan oleh Cacti dalam pemilih bahasanya; katalog bagi lokal yang belum disenaraikan dalam pemilih Cacti akan berkuat kuasa setelah Cacti menambahnya. Halaman web, tetapan, serta mesej dan teks laporan yang dicetak oleh baris perintah mengikut bahasa Cacti; laporan baris perintah itu sendiri menggunakan bahasa lalai Cacti, yang kekal dalam bahasa Inggeris melainkan anda menukarnya.
 
 Output boleh dibaca mesin tidak pernah diterjemahkan: ID semakan, kunci JSON dan nilai status, output `--format=nagios` dan `--format=prometheus`, baris log, dan tajuk bahagian himpunan sokongan kekal dalam bahasa Inggeris supaya skrip dan pemantauan terus berfungsi dalam setiap bahasa. Teks `summary` dan `detail` bagi setiap semakan ialah satu-satunya bahagian laporan JSON yang diterjemahkan.
 
@@ -200,7 +202,7 @@ php plugins/doctor/cli/doctor.php --format=prometheus > /var/lib/node_exporter/t
 php plugins/doctor/cli/doctor.php --bundle=/tmp/cacti-doctor.txt
 ```
 
-Himpunan tersebut ialah satu fail teks dengan versi Doctor, Cacti, PHP, OS dan pangkalan data, statistik poller dan Boost, laporan penuh, serta 200 baris terakhir log Cacti. Nilai yang mengikuti nama kata laluan, rahsia, token, komuniti dan kunci ditutup. Doctor mencipta fail tersebut supaya hanya boleh dibaca oleh pemiliknya dan enggan menulis ganti fail yang sedia ada. Semaknya sebelum menyiarkannya di mana-mana.
+Himpunan tersebut ialah satu fail teks dengan versi Doctor, Cacti, PHP, OS dan pangkalan data, statistik poller dan Boost, laporan penuh, sebarang lampiran himpunan sokongan pemalam di bawah `== Plugin attachments`, serta 200 baris terakhir log Cacti. Nilai yang mengikuti nama kata laluan, rahsia, token, komuniti dan kunci ditutup. Doctor mencipta fail tersebut supaya hanya boleh dibaca oleh pemiliknya dan enggan menulis ganti fail yang sedia ada. Semaknya sebelum menyiarkannya di mana-mana.
 
 ## Dasar pembaikan
 
@@ -246,6 +248,63 @@ Makluman amaran berjadual disekat semasa pengecualian berkuat kuasa; tamat tempo
 
 Naik taraf mencipta `plugin_doctor_audit` dan `plugin_doctor_acceptance` tanpa mengubah data aplikasi Cacti. Eksport sebarang sejarah yang anda perlukan sebelum menyahpasang: penyahpasangan membuang kedua-dua jadual pemalam dan tetapannya. Mengembalikan fail pemalam membiarkan jadual tersedia untuk penyiasatan, tetapi versi terdahulu tidak mematuhi pengecualian amaran.
 
+## Semakan pemalam (`doctor_register_checks`)
+
+Pemalam Cacti yang didayakan boleh menyumbangkan semakan diagnostik baca sahaja dan lampiran himpunan sokongan pilihan dengan mendaftarkan cangkuk `doctor_register_checks`:
+
+```php
+api_plugin_register_hook('sample', 'doctor_register_checks', 'sample_doctor_checks', 'setup.php');
+```
+
+Doctor memanggil pemalam yang didayakan dan tidak bersepadu yang berdaftar pada `doctor_register_checks` (melangkau `doctor` dan `cacti`), menyelesaikan fail cangkuk secara ketat di dalam direktori pemalam itu sendiri. Panggilan balik menerima `['mode' => 'run' | 'list', 'plugin' => '<slug>']` dan mengembalikan sama ada senarai deskriptor semakan atau sampul dengan `checks` dan `attachments` pilihan:
+
+```php
+function sample_doctor_checks($context) {
+	return [
+		'checks' => [
+			[
+				'id'          => 'sample.queue_depth',
+				'plugin'      => 'sample',
+				'category'    => 'Sample',
+				'title'       => 'Sample queue depth',
+				'status'      => 'ok',
+				'message'     => 'Queue is healthy.',
+				'details'     => ['pending' => 0],
+				'remediation' => ''
+			]
+		],
+		'attachments' => [
+			[
+				'title'   => 'Sample diagnostics',
+				'content' => "worker=ok\n"
+			]
+		]
+	];
+}
+```
+
+Setiap deskriptor semakan pemalam disahkan sebelum dimasukkan:
+
+- Kekunci diperlukan: `id`, `plugin`, `category`, `title`, `status`, `message`, `details`, dan `remediation`.
+- `plugin` mesti sepadan dengan slug pemalam berdaftar (`[a-z0-9_]{1,64}`). `id` mesti sepadan dengan `[a-z0-9_.]{1,128}`, bermula dengan `<plugin>.`, dan tidak bertembung dengan ID semakan teras atau pemalam yang sedia ada.
+- `status` mesti `ok`, `warn`, `fail`, atau `info`. `ok` dipetakan kepada `pass` dalam laporan Doctor; `info` bersifat maklumat dan tidak mencetuskan kegagalan dalam CLI, Nagios, Prometheus, atau makluman berjadual.
+- `category` (sehingga 64 bait) dan `title` (sehingga 256 bait) mestilah rentetan tidak kosong tanpa aksara kawalan. `message` (tidak kosong, sehingga 2048 bait) dan `remediation` (sehingga 2048 bait) mestilah rentetan.
+- `details` menerima rentetan (sehingga 8192 bait) atau tatasusunan skalar/bersarang (kedalaman maksimum 4, berkod JSON sehingga 16384 bait; objek dan sumber ditolak).
+- Lampiran himpunan sokongan pilihan memerlukan `title` tidak kosong (sehingga 128 bait, tiada aksara kawalan) dan rentetan `content` sehingga 65536 bait (64 KiB).
+
+Doctor menguatkuasakan had 32 semakan dan 8 lampiran bagi setiap pemalam (jumlah 64 semakan pemalam dan 32 lampiran). Setiap cangkuk dijalankan di dalam sempadan `try`/`catch` tersendiri supaya pengecualian atau muatan bukan tatasusunan disamarkan dan direkodkan ke log Cacti (kemudahan `DOCTOR`) tanpa menjejaskan semakan teras atau pemalam lain. Deskriptor yang rosak bentuk ditolak dan dilogkan sementara yang sah daripada pemalam yang sama masih dijalankan. Semakan pemalam sentiasa baca sahaja (`repairable: false`), dan nilai rentetan serta kekunci bersekutu sensitif disamarkan sebelum pemaparan, eksport, atau penghimpunan. Semakan pemalam yang disahkan muncul dalam UI web, output teks/JSON/Nagios/Prometheus CLI, penjejakan status berjadual, dan himpunan sokongan.
+
+## Integrasi MCP (`abilities_register`)
+
+Doctor mendaftarkan cangkuk `abilities_register` (`doctor_abilities_register` dalam `doctor_abilities.php`) supaya `plugin_mcp` menemui keupayaan diagnostiknya apabila kedua-dua pemalam didayakan. Doctor mendaftarkan kategori `diagnostics` (`Diagnostics`) dan dua keupayaan baca sahaja, tidak memusnahkan, dan idempoten:
+
+| ID Keupayaan | Argumen pilihan | Output |
+|---|---|---|
+| `doctor-run-checks` | `category` (rentetan, maks 64 aksara), `status` (`pass`, `ok`, `warn`, `fail`, `info`) | `summary` (`total`, `pass`, `warn`, `fail`, `info`) dan sehingga 256 `findings` yang disamarkan (`id`, `plugin`, `category`, `title`, `status`, `message`, `remediation`) |
+| `doctor-list-checks` | `category` (rentetan, maks 64 aksara), `plugin` (rentetan, maks 64 aksara) | Sehingga 256 `checks` (`id`, `plugin`, `category`, `title`) merangkumi semua 45 semakan terbina dalam serta semakan pemalam yang didayakan |
+
+Kedua-dua keupayaan adalah baca sahaja secara ketat dan tidak pernah menjalankan pembaikan. Selain kawalan realm dan pendedahan keupayaan milik `plugin_mcp` sendiri (keupayaan pemalam bermula sebagai tersembunyi dalam MCP sehingga pentadbir mendedahkannya), Doctor menghendaki pemilik token memegang **Doctor Viewer** atau realm Doctor yang lebih tinggi. `doctor-run-checks` mengehadkan `devices.health` kepada peranti yang dibenarkan untuk pemilik token, menyertakan `logging.recent_errors` hanya apabila pengguna memegang realm Cacti 18 atau 19, mengabaikan `filesystem.rrd_files`, dan menyertakan `filesystem.rrd_stale` berskop peranti hanya untuk **Doctor Operator** atau **Doctor Administrator**.
+
 ## Keperluan
 
 | Cacti | PHP | Nota |
@@ -263,20 +322,22 @@ Tarikh sokongan digabungkan dengan Doctor daripada [jadual sokongan PHP](https:/
 
 ## Pembangunan
 
-Suit unit menggunakan Pest dan dijalankan pada PHP 8.2 atau lebih baharu:
+Suit unit menggunakan Pest dan analisis statik menggunakan PHPStan (tahap 6), kedua-duanya dijalankan pada PHP 8.2 atau lebih baharu:
 
 ```console
 composer install
+composer phpstan
 composer test
 ```
 
 Ujian tersebut menggantikan fungsi Cacti yang dipanggil oleh Doctor dengan pengganti kecil dalam `tests/CactiStubs.php`, supaya ujian dapat dijalankan tanpa pemasangan Cacti.
 
-GitHub Actions menjalankan empat jenis semakan pada setiap tolakan dan permintaan tarik:
+GitHub Actions menjalankan lima jenis semakan pada setiap tolakan dan permintaan tarik:
 
-- `php -l` pada setiap fail PHP di bawah PHP 5.4, 5.6, 7.0, 7.1, 7.4, dan 8.0 hingga 8.4.
-- Suit unit pada PHP 8.2, 8.3, dan 8.4.
+- Ujian kontrak pembungkusan keluaran (`tests/test_release.py`) dan binaan arkib (`tools/build_release.py`).
 - `locales/build_gettext.sh --check`, yang gagal apabila templat terjemahan lapuk, katalog tidak lengkap atau kabur, atau katalog terkompil berbeza daripada sumbernya.
+- `php -l` pada setiap fail PHP di bawah PHP 5.4, 5.6, 7.0, 7.1, 7.4, dan 8.0 hingga 8.4.
+- `composer phpstan` (PHPStan tahap 6) dan `composer test` (suit unit Pest) pada PHP 8.2, 8.3, dan 8.4.
 - Tujuh tugas integrasi yang memasang Cacti 1.2.20, cabang 1.2.x semasa, dan `develop` terhadap MySQL dan MariaDB, dengan kedua-dua cmd.php dan Spine. Setiap tugas memasang dan mendayakan pemalam, menjalankan laporan CLI penuh, dan menyemak skema laporan, jumlah ringkasan, status yang dijangkakan, serta set kegagalan yang tepat. Tugas itu kemudiannya merosakkan laluan perduaan dan cap masa poller, mengesahkan kedua-duanya dilaporkan, memulihkannya semula, menguji pembaikan serta pengesahannya, dan menjalankan nyahdaya, daya semula, nyahpasang, dan pasang semula. Laporan JSON disimpan sebagai artifak apabila sesuatu tugas gagal.
 
 ## Sumbangan
