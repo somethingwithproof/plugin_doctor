@@ -36,6 +36,17 @@ $GLOBALS['doctor_test_database'] = [];
 
 if (!function_exists('read_config_option')) {
 	function read_config_option($name, $force = false) {
+		if ($force && !empty($GLOBALS['doctor_test_settings_write_fail'])) {
+			$fail = $GLOBALS['doctor_test_settings_write_fail'];
+			if ($fail === true || (is_array($fail) && in_array($name, $fail, true))) {
+				if (isset($GLOBALS['doctor_test_settings_persisted']) && array_key_exists($name, $GLOBALS['doctor_test_settings_persisted'])) {
+					$GLOBALS['doctor_test_settings'][$name] = $GLOBALS['doctor_test_settings_persisted'][$name];
+					return $GLOBALS['doctor_test_settings_persisted'][$name];
+				}
+				unset($GLOBALS['doctor_test_settings'][$name]);
+				return '';
+			}
+		}
 		return isset($GLOBALS['doctor_test_settings'][$name]) ? $GLOBALS['doctor_test_settings'][$name] : '';
 	}
 }
@@ -62,6 +73,19 @@ if (!function_exists('db_fetch_cell_prepared')) {
 	function db_fetch_cell_prepared($sql, $params = [], $col_name = '', $log = true) {
 		if ($sql === 'SELECT id FROM plugin_realms WHERE plugin = ? AND file = ?') {
 			return isset($GLOBALS['doctor_test_realms'][$params[1]]) ? $GLOBALS['doctor_test_realms'][$params[1]] : false;
+		}
+		if ($sql === 'SELECT value FROM settings WHERE name = ?' && isset($params[0])) {
+			$key  = (string) $params[0];
+			$fail = isset($GLOBALS['doctor_test_settings_write_fail']) ? $GLOBALS['doctor_test_settings_write_fail'] : false;
+			if ($fail === true || (is_array($fail) && in_array($key, $fail, true))) {
+				return (isset($GLOBALS['doctor_test_settings_persisted']) && array_key_exists($key, $GLOBALS['doctor_test_settings_persisted']))
+					? $GLOBALS['doctor_test_settings_persisted'][$key]
+					: false;
+			}
+			if (isset($GLOBALS['doctor_test_settings']) && array_key_exists($key, $GLOBALS['doctor_test_settings'])) {
+				return $GLOBALS['doctor_test_settings'][$key];
+			}
+			return false;
 		}
 		return isset($GLOBALS['doctor_test_cells'][$sql]) ? $GLOBALS['doctor_test_cells'][$sql] : false;
 	}
@@ -108,7 +132,16 @@ if (!function_exists('db_fetch_assoc_prepared')) {
 
 if (!function_exists('set_config_option')) {
 	function set_config_option($name, $value) {
+		// Mirror upstream Cacti: in-process cache updates even if storage fails.
 		$GLOBALS['doctor_test_settings'][$name] = $value;
+		$fail = isset($GLOBALS['doctor_test_settings_write_fail']) ? $GLOBALS['doctor_test_settings_write_fail'] : false;
+		if ($fail === true || (is_array($fail) && in_array($name, $fail, true))) {
+			return;
+		}
+		if (!isset($GLOBALS['doctor_test_settings_persisted']) || !is_array($GLOBALS['doctor_test_settings_persisted'])) {
+			$GLOBALS['doctor_test_settings_persisted'] = [];
+		}
+		$GLOBALS['doctor_test_settings_persisted'][$name] = $value;
 	}
 }
 

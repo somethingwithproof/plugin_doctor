@@ -63,6 +63,23 @@ if (!function_exists('doctor_test_ability_plugin_hook')) {
 	}
 }
 
+if (!function_exists('doctor_test_ability_secret_category_hook')) {
+	function doctor_test_ability_secret_category_hook($context) {
+		return [
+			[
+				'id'          => 'extra.cat_secret',
+				'plugin'      => 'extra',
+				'category'    => 'Ops password=catsecretvalue',
+				'title'       => 'Category secret check',
+				'status'      => 'warn',
+				'message'     => 'Check message.',
+				'details'     => '',
+				'remediation' => ''
+			]
+		];
+	}
+}
+
 beforeEach(function () {
 	$GLOBALS['doctor_test_realms'] = [
 		'doctor.php'          => 20,
@@ -177,14 +194,31 @@ test('doctor-run-checks returns redacted, filterable findings and never executes
 
 	$base = doctor_test_directory();
 	$GLOBALS['doctor_test_settings'] = ['path_cactilog' => $base . '/missing/cacti.log'];
-	$repairDirs = doctor_repair_directories();
-	$cacheExistedBefore = is_dir($repairDirs['cache']);
 
 	$report = doctor_ability_run_checks(12, new stdClass());
 	expect($report['summary']['total'])->toBe(count($report['findings']))
 		->and($report['summary']['pass'] + $report['summary']['warn'] + $report['summary']['fail'] + $report['summary']['info'])
-			->toBe($report['summary']['total'])
-		->and(is_dir($repairDirs['cache']))->toBe($cacheExistedBefore);
+			->toBe($report['summary']['total']);
+
+	// Observe the fixture-owned runtime cache path that doctor_repair_directories()
+	// targets under CACTI_PATH_BASE and verify doctor-run-checks never creates it.
+	$script = '<?php define("CACTI_PATH_BASE", ' . var_export($base, true) . '); ' .
+		'require ' . var_export(__DIR__ . '/CactiStubs.php', true) . '; ' .
+		'require ' . var_export(dirname(__DIR__) . '/doctor_abilities.php', true) . '; ' .
+		'$GLOBALS["doctor_test_realms"] = ["doctor.php" => 20, "doctor_operator.php" => 21, "doctor_view.php" => 22]; ' .
+		'$GLOBALS["doctor_test_user_grants"] = [12 => [122]]; ' .
+		'$dirs = doctor_repair_directories(); ' .
+		'$report = doctor_ability_run_checks(12, new stdClass()); ' .
+		'echo json_encode(["cache" => $dirs["cache"], "exists" => is_dir($dirs["cache"]), "total" => $report["summary"]["total"]]);';
+	file_put_contents($base . '/ability_run.php', $script);
+	$output = [];
+	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($base . '/ability_run.php'), $output, $code);
+	$isolated = json_decode(implode("\n", $output), true);
+	expect($code)->toBe(0)
+		->and($isolated['cache'])->toBe($base . '/cache')
+		->and($isolated['exists'])->toBeFalse()
+		->and(is_dir($base . '/cache'))->toBeFalse()
+		->and($isolated['total'])->toBeGreaterThan(0);
 
 	// Even operators never receive global filesystem.rrd_files paths via MCP.
 	$GLOBALS['doctor_test_user_grants'][13] = [121];
@@ -203,4 +237,25 @@ test('doctor-run-checks returns redacted, filterable findings and never executes
 		->and($filtered['findings'][0]['message'])->not->toContain('supersecret')
 		->and($filtered['findings'][0]['message'])->toContain('[redacted]')
 		->and($filtered['findings'][0]['remediation'])->toBe('Rotate credential.');
+});
+
+test('MCP abilities redact secrets in plugin check categories', function () {
+	$GLOBALS['doctor_test_user_grants'] = [12 => [122]];
+	$GLOBALS['doctor_test_plugin_hooks']['doctor_register_checks'] = [
+		['name' => 'extra', 'file' => 'setup.php', 'function' => 'doctor_test_ability_secret_category_hook']
+	];
+
+	$listed = doctor_ability_list_checks(12, (object) ['plugin' => 'extra']);
+	expect($listed['checks'])->toHaveCount(1)
+		->and($listed['checks'][0]['category'])->not->toContain('catsecretvalue')
+		->and($listed['checks'][0]['category'])->toContain('[redacted]');
+
+	$run = doctor_ability_run_checks(12, (object) ['status' => 'warn']);
+	$byId = [];
+	foreach ($run['findings'] as $finding) {
+		$byId[$finding['id']] = $finding;
+	}
+	expect($byId)->toHaveKey('extra.cat_secret')
+		->and($byId['extra.cat_secret']['category'])->not->toContain('catsecretvalue')
+		->and($byId['extra.cat_secret']['category'])->toContain('[redacted]');
 });

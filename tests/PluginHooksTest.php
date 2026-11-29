@@ -239,21 +239,30 @@ test('array details are recursively redacted and info transitions do not break s
 	$validated = doctor_validate_plugin_check([
 		'id'          => 'sample.array_secret',
 		'plugin'      => 'sample',
-		'category'    => 'Sample',
+		'category'    => 'Sample password=catleak',
 		'title'       => 'Array details',
 		'status'      => 'info',
 		'message'     => 'Info message.',
 		'details'     => [
-			'api_key' => 'never-leak-this',
+			'api_key' => ['value' => 'never-leak-this'],
 			'nested'  => ['note' => 'Bearer anothersecretvalue', 'ok' => 42]
 		],
 		'remediation' => ''
 	], 'sample');
 
 	expect($validated)->not->toBeNull()
+		->and($validated['category'])->not->toContain('catleak')
+		->and($validated['category'])->toContain('[redacted]')
 		->and($validated['details']['api_key'])->toBe('[redacted]')
+		->and($validated['detail'])->not->toContain('never-leak-this')
+		->and($validated['detail'])->not->toContain('anothersecretvalue')
 		->and($validated['details']['nested']['note'])->not->toContain('anothersecretvalue')
 		->and($validated['details']['nested']['ok'])->toBe(42);
+
+	$bundle = doctor_build_bundle([$validated], ['Doctor' => '0.6.1'], []);
+	expect($bundle)->not->toContain('never-leak-this')
+		->and($bundle)->not->toContain('anothersecretvalue')
+		->and($bundle)->not->toContain('catleak');
 
 	$GLOBALS['doctor_test_settings'] = [
 		'doctor_alert_pending' => json_encode([
@@ -450,4 +459,161 @@ test('doctor_register_debug_info isolates faults, rejects traversal/spoofing/dis
 		->and($logText)->not->toContain('topsecret999')
 		->and($logText)->toContain('Doctor plugin debug info hook failed for nonarray')
 		->and($logText)->toContain('Doctor rejected 3 invalid plugin debug info section(s) from badplug');
+});
+
+if (!function_exists('doctor_test_hook_full_checks')) {
+	function doctor_test_hook_full_checks($context) {
+		$plugin = $context['plugin'];
+		$checks = [];
+		for ($i = 0; $i < DOCTOR_PLUGIN_MAX_CHECKS_PER_PLUGIN; $i++) {
+			$checks[] = [
+				'id'          => $plugin . '.chk_' . $i,
+				'plugin'      => $plugin,
+				'category'    => 'Bulk',
+				'title'       => 'Bulk check ' . $i,
+				'status'      => 'ok',
+				'message'     => 'OK',
+				'details'     => '',
+				'remediation' => ''
+			];
+		}
+		return ['checks' => $checks];
+	}
+}
+
+if (!function_exists('doctor_test_hook_attachment_only')) {
+	function doctor_test_hook_attachment_only($context) {
+		return [
+			'attachments' => [
+				[
+					'title'   => 'Late plugin attachment',
+					'content' => "late_status=ok\n"
+				]
+			]
+		];
+	}
+}
+
+if (!function_exists('doctor_test_hook_bulk_attachments')) {
+	function doctor_test_hook_bulk_attachments($context) {
+		$attachments = [];
+		for ($i = 0; $i < DOCTOR_PLUGIN_MAX_ATTACHMENTS_PER_PLUGIN; $i++) {
+			$attachments[] = [
+				'title'   => 'Attachment ' . $i,
+				'content' => "item=$i\n"
+			];
+		}
+		return ['attachments' => $attachments];
+	}
+}
+
+if (!function_exists('doctor_test_debug_multi_hook_a')) {
+	function doctor_test_debug_multi_hook_a($context) {
+		$sections = [];
+		for ($i = 0; $i < DOCTOR_PLUGIN_MAX_DEBUG_SECTIONS_PER_PLUGIN; $i++) {
+			$sections[] = [
+				'id'     => 'multi.hook_a_' . $i,
+				'plugin' => 'multi',
+				'label'  => 'Hook A ' . $i,
+				'fields' => ['v' => ['label' => 'V', 'value' => $i]]
+			];
+		}
+		return $sections;
+	}
+}
+
+if (!function_exists('doctor_test_debug_multi_hook_b')) {
+	function doctor_test_debug_multi_hook_b($context) {
+		$sections = [];
+		for ($i = 0; $i < DOCTOR_PLUGIN_MAX_DEBUG_SECTIONS_PER_PLUGIN; $i++) {
+			$sections[] = [
+				'id'     => 'multi.hook_b_' . $i,
+				'plugin' => 'multi',
+				'label'  => 'Hook B ' . $i,
+				'fields' => ['v' => ['label' => 'V', 'value' => $i]]
+			];
+		}
+		return $sections;
+	}
+}
+
+test('attachments from later hooks are still collected after check total is reached and fully capped skips are logged', function () {
+	$GLOBALS['doctor_test_enabled_plugins'] = ['plug_a', 'plug_b', 'att_only', 'att_1', 'att_2', 'att_3', 'att_4', 'att_overflow'];
+	$GLOBALS['doctor_test_plugin_hooks']['doctor_register_checks'] = [
+		['name' => 'plug_a', 'file' => 'setup.php', 'function' => 'doctor_test_hook_full_checks'],
+		['name' => 'plug_b', 'file' => 'setup.php', 'function' => 'doctor_test_hook_full_checks'],
+		['name' => 'att_only', 'file' => 'setup.php', 'function' => 'doctor_test_hook_attachment_only']
+	];
+
+	$attachments = [];
+	$checks      = doctor_run_plugin_checks([], $attachments);
+
+	expect($checks)->toHaveCount(DOCTOR_PLUGIN_MAX_CHECKS_TOTAL)
+		->and($attachments)->toHaveCount(1)
+		->and($attachments[0]['plugin'])->toBe('att_only')
+		->and($attachments[0]['title'])->toBe('Late plugin attachment');
+
+	// Once both check and attachment global caps are reached, later hooks are skipped and logged.
+	$GLOBALS['doctor_test_log'] = [];
+	$GLOBALS['doctor_test_plugin_hooks']['doctor_register_checks'] = [
+		['name' => 'plug_a', 'file' => 'setup.php', 'function' => 'doctor_test_hook_full_checks'],
+		['name' => 'plug_b', 'file' => 'setup.php', 'function' => 'doctor_test_hook_full_checks'],
+		['name' => 'att_1', 'file' => 'setup.php', 'function' => 'doctor_test_hook_bulk_attachments'],
+		['name' => 'att_2', 'file' => 'setup.php', 'function' => 'doctor_test_hook_bulk_attachments'],
+		['name' => 'att_3', 'file' => 'setup.php', 'function' => 'doctor_test_hook_bulk_attachments'],
+		['name' => 'att_4', 'file' => 'setup.php', 'function' => 'doctor_test_hook_bulk_attachments'],
+		['name' => 'att_overflow', 'file' => 'setup.php', 'function' => 'doctor_test_hook_attachment_only']
+	];
+	$attachments2 = [];
+	$checks2      = doctor_run_plugin_checks([], $attachments2);
+	expect($checks2)->toHaveCount(DOCTOR_PLUGIN_MAX_CHECKS_TOTAL)
+		->and($attachments2)->toHaveCount(DOCTOR_PLUGIN_MAX_ATTACHMENTS_TOTAL)
+		->and(implode("\n", $GLOBALS['doctor_test_log']))->toContain('Doctor skipped plugin check hook att_overflow::doctor_test_hook_attachment_only');
+});
+
+test('per-plugin debug info section limit applies across multiple hooks from the same plugin', function () {
+	$GLOBALS['doctor_test_enabled_plugins'] = ['multi', 'sample'];
+	$GLOBALS['doctor_test_plugin_hooks']['doctor_register_debug_info'] = [
+		['name' => 'multi', 'file' => 'setup.php', 'function' => 'doctor_test_debug_multi_hook_a'],
+		['name' => 'multi', 'file' => 'setup.php', 'function' => 'doctor_test_debug_multi_hook_b'],
+		['name' => 'sample', 'file' => 'setup.php', 'function' => 'doctor_test_debug_valid_plugin']
+	];
+
+	$sections = doctor_collect_plugin_debug_info();
+	$multiCount = 0;
+	$sampleCount = 0;
+	foreach ($sections as $section) {
+		if ($section['plugin'] === 'multi') {
+			$multiCount++;
+		} elseif ($section['plugin'] === 'sample') {
+			$sampleCount++;
+		}
+	}
+
+	expect($multiCount)->toBe(DOCTOR_PLUGIN_MAX_DEBUG_SECTIONS_PER_PLUGIN)
+		->and($sampleCount)->toBe(2);
+
+	// Defense-in-depth: doctor_redact_debug_info redacts string debug fields even when value is non-string.
+	$redacted = doctor_redact_debug_info([
+		[
+			'id'          => 'sample.numeric',
+			'plugin'      => 'sample',
+			'label'       => 'Label token=lblsecret',
+			'description' => 'Desc password=descsecret',
+			'private'     => false,
+			'fields'      => [
+				'count' => [
+					'label'   => 'Count secret=fldsecret',
+					'value'   => 7,
+					'debug'   => 'Bearer debugbearer999',
+					'private' => false
+				]
+			]
+		]
+	]);
+	expect($redacted[0]['label'])->not->toContain('lblsecret')
+		->and($redacted[0]['description'])->not->toContain('descsecret')
+		->and($redacted[0]['fields']['count']['label'])->not->toContain('fldsecret')
+		->and($redacted[0]['fields']['count']['debug'])->not->toContain('debugbearer999')
+		->and($redacted[0]['fields']['count']['debug'])->toContain('[redacted]');
 });

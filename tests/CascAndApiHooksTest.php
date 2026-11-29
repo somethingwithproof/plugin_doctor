@@ -50,7 +50,11 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-	unset($GLOBALS['doctor_test_pdo']);
+	unset(
+		$GLOBALS['doctor_test_pdo'],
+		$GLOBALS['doctor_test_settings_write_fail'],
+		$GLOBALS['doctor_test_settings_persisted']
+	);
 	$_SESSION = [];
 	$GLOBALS['doctor_test_grants'] = [];
 });
@@ -169,6 +173,66 @@ test('CaSC export, validate, plan, and apply manage config settings while reject
 		->and($GLOBALS['doctor_test_settings']['doctor_state'])->toBe('database.connection=pass');
 });
 
+test('CaSC validate enforces threshold ordering against effective stored configuration on partial updates', function () {
+	$GLOBALS['doctor_test_settings'] = [
+		'doctor_disk_warn_percent'  => '4',
+		'doctor_disk_fail_percent'  => '2',
+		'doctor_clock_warn_seconds' => '10',
+		'doctor_clock_fail_seconds' => '20'
+	];
+
+	// Invalid single-key partial updates violating stored counterparts must fail validation.
+	expect(doctor_casc_validate(['doctor_disk_fail_percent' => 4]))->not->toBe([])
+		->and(doctor_casc_validate(['doctor_disk_fail_percent' => 8]))->not->toBe([])
+		->and(doctor_casc_validate(['doctor_disk_warn_percent' => 2]))->not->toBe([])
+		->and(doctor_casc_validate(['doctor_disk_warn_percent' => 1]))->not->toBe([])
+		->and(doctor_casc_validate(['doctor_clock_warn_seconds' => 20]))->not->toBe([])
+		->and(doctor_casc_validate(['doctor_clock_warn_seconds' => 30]))->not->toBe([])
+		->and(doctor_casc_validate(['doctor_clock_fail_seconds' => 10]))->not->toBe([])
+		->and(doctor_casc_validate(['doctor_clock_fail_seconds' => 5]))->not->toBe([]);
+
+	// Valid single-key partial updates succeed and plan/apply only the submitted key.
+	expect(doctor_casc_validate(['doctor_disk_fail_percent' => 3]))->toBe([])
+		->and(doctor_casc_validate(['doctor_clock_warn_seconds' => 15]))->toBe([]);
+
+	$plan = doctor_casc_plan(['doctor_disk_fail_percent' => 3]);
+	expect($plan)->toHaveCount(1)
+		->and($plan[0]['key'])->toBe('doctor_disk_fail_percent')
+		->and($plan[0]['to'])->toBe('3');
+
+	$applied = doctor_casc_apply(['doctor_disk_fail_percent' => 3]);
+	expect($applied['ok'])->toBeTrue()
+		->and($applied['applied'])->toBeTrue()
+		->and($applied['changes'])->toHaveCount(1)
+		->and($GLOBALS['doctor_test_settings']['doctor_disk_fail_percent'])->toBe('3')
+		->and($GLOBALS['doctor_test_settings']['doctor_disk_warn_percent'])->toBe('4');
+});
+
+test('CaSC apply reports failure and lists failed keys when a configuration write does not persist', function () {
+	$GLOBALS['doctor_test_settings'] = [
+		'doctor_schedule_interval'   => '60',
+		'doctor_poller_warn_percent' => '80'
+	];
+	$GLOBALS['doctor_test_settings_persisted'] = [
+		'doctor_schedule_interval'   => '60',
+		'doctor_poller_warn_percent' => '80'
+	];
+	$GLOBALS['doctor_test_settings_write_fail'] = ['doctor_poller_warn_percent'];
+
+	$result = doctor_casc_apply([
+		'doctor_schedule_interval'   => '15',
+		'doctor_poller_warn_percent' => 70
+	]);
+
+	expect($result['ok'])->toBeFalse()
+		->and($result['applied'])->toBeFalse()
+		->and($result['failed_keys'])->toBe(['doctor_poller_warn_percent'])
+		->and($result['errors'])->toContain('Failed to persist configuration key: doctor_poller_warn_percent')
+		->and($result['changes'])->toHaveCount(1)
+		->and($result['changes'][0]['key'])->toBe('doctor_schedule_interval')
+		->and($GLOBALS['doctor_test_settings']['doctor_poller_warn_percent'])->toBe('80');
+});
+
 test('doctor_api_register_resources appends canonical read-only descriptors referencing schema/doctor.schema.yaml', function () {
 	$existing  = [['plugin' => 'other', 'collection' => 'otherItems']];
 	$resources = doctor_api_register_resources($existing);
@@ -230,8 +294,13 @@ test('setup lifecycle, navigation, settings, and console page helpers behave as 
 	$version = plugin_doctor_version();
 	expect($version)->toHaveKey('version');
 
+	// Simulate an existing install already on 0.6.1 before hook revision 2.
+	$GLOBALS['doctor_test_settings']['doctor_hooks_version'] = $version['version'];
+	$GLOBALS['doctor_test_hook_registrations'] = [];
+
 	doctor_config_arrays();
-	expect($GLOBALS['doctor_test_settings']['doctor_hooks_version'])->toBe($version['version'])
+	expect($GLOBALS['doctor_test_hook_registrations'])->toHaveCount(8)
+		->and($GLOBALS['doctor_test_settings']['doctor_hooks_version'])->toBe($version['version'] . ':' . DOCTOR_HOOKS_SCHEMA_VERSION)
 		->and($GLOBALS['doctor_test_settings']['doctor_access_version'])->toBe('1')
 		->and($GLOBALS['doctor_test_settings']['doctor_workflows_version'])->toBe('1')
 		->and($menu['Utilities'])->toHaveKey('plugins/doctor/doctor.php');

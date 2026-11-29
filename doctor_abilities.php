@@ -182,7 +182,7 @@ function doctor_ability_run_checks($userId, $args) {
 			continue;
 		}
 
-		$category = (string) $result['category'];
+		$category = doctor_redact((string) $result['category']);
 		if ($categoryFilter !== '' && strtolower($category) !== $categoryFilter) {
 			continue;
 		}
@@ -244,14 +244,15 @@ function doctor_ability_list_checks($userId, $args) {
 		$catalog[] = [
 			'id'       => (string) $pluginCheck['id'],
 			'plugin'   => (string) $pluginCheck['plugin'],
-			'category' => (string) $pluginCheck['category'],
+			'category' => doctor_redact((string) $pluginCheck['category']),
 			'title'    => doctor_redact((string) (isset($pluginCheck['title']) ? $pluginCheck['title'] : $pluginCheck['summary']))
 		];
 	}
 
 	$checks = [];
 	foreach ($catalog as $entry) {
-		if ($categoryFilter !== '' && strtolower($entry['category']) !== $categoryFilter) {
+		$category = doctor_redact($entry['category']);
+		if ($categoryFilter !== '' && strtolower($category) !== $categoryFilter) {
 			continue;
 		}
 
@@ -262,7 +263,7 @@ function doctor_ability_list_checks($userId, $args) {
 		$checks[] = [
 			'id'       => $entry['id'],
 			'plugin'   => $entry['plugin'],
-			'category' => $entry['category'],
+			'category' => $category,
 			'title'    => doctor_redact($entry['title'])
 		];
 

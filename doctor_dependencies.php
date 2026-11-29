@@ -80,7 +80,10 @@ function doctor_dependency_node($check) {
 		return 'poller';
 	}
 
-	if (strpos($id, 'filesystem.') === 0 || strpos($id, 'rrd.') === 0) {
+	// Only RRD-dependent filesystem checks sit downstream of poller/database.
+	// Independent host capacity or permission checks (disk_space, runtime_directories,
+	// config) must remain separate root causes.
+	if ($id === 'filesystem.rrd_files' || $id === 'filesystem.rrd_stale' || strpos($id, 'rrd.') === 0) {
 		return 'filesystem';
 	}
 

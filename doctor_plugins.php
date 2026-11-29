@@ -192,6 +192,7 @@ function doctor_validate_plugin_check($descriptor, $expectedPlugin) {
 	}
 
 	$mappedStatus        = $status === 'ok' ? 'pass' : $status;
+	$redactedCategory    = doctor_redact($category);
 	$redactedTitle       = doctor_redact($title);
 	$redactedMessage     = doctor_redact($message);
 	$redactedDetails     = doctor_redact_plugin_details($details['value']);
@@ -214,7 +215,7 @@ function doctor_validate_plugin_check($descriptor, $expectedPlugin) {
 
 	$result = doctor_result(
 		$id,
-		$category,
+		$redactedCategory,
 		$mappedStatus,
 		$redactedTitle,
 		implode(' ', $detailParts),
@@ -328,7 +329,9 @@ function doctor_collect_plugin_extensions($existingIds = [], $mode = 'run') {
 		return ['checks' => $checks, 'attachments' => $attachments];
 	}
 
-	$integrated = is_array($plugins_integrated) ? $plugins_integrated : [];
+	$integrated             = is_array($plugins_integrated) ? $plugins_integrated : [];
+	$pluginCheckCounts      = [];
+	$pluginAttachmentCounts = [];
 
 	foreach ($hooks as $hook) {
 		if (!is_array($hook) || !isset($hook['name'], $hook['file'], $hook['function'])
@@ -356,8 +359,20 @@ function doctor_collect_plugin_extensions($existingIds = [], $mode = 'run') {
 			continue;
 		}
 
-		if (count($checks) >= DOCTOR_PLUGIN_MAX_CHECKS_TOTAL) {
-			break;
+		// Stop invoking hooks only once both global caps are exhausted so
+		// attachment-only plugins still contribute after the check cap is full.
+		if (count($checks) >= DOCTOR_PLUGIN_MAX_CHECKS_TOTAL
+			&& count($attachments) >= DOCTOR_PLUGIN_MAX_ATTACHMENTS_TOTAL) {
+			cacti_log('Doctor skipped plugin check hook ' . $plugin . '::' . $function . ' because global check and attachment limits were reached', false, 'DOCTOR');
+			continue;
+		}
+
+		$acceptedPluginChecks      = isset($pluginCheckCounts[$plugin]) ? $pluginCheckCounts[$plugin] : 0;
+		$acceptedPluginAttachments = isset($pluginAttachmentCounts[$plugin]) ? $pluginAttachmentCounts[$plugin] : 0;
+		if ($acceptedPluginChecks >= DOCTOR_PLUGIN_MAX_CHECKS_PER_PLUGIN
+			&& $acceptedPluginAttachments >= DOCTOR_PLUGIN_MAX_ATTACHMENTS_PER_PLUGIN) {
+			cacti_log('Doctor skipped plugin check hook ' . $plugin . '::' . $function . ' because per-plugin check and attachment limits were reached', false, 'DOCTOR');
+			continue;
 		}
 
 		$pluginChecks      = [];
@@ -391,7 +406,7 @@ function doctor_collect_plugin_extensions($existingIds = [], $mode = 'run') {
 
 				$rejected = 0;
 				foreach ($rawChecks as $descriptor) {
-					if (count($pluginChecks) >= DOCTOR_PLUGIN_MAX_CHECKS_PER_PLUGIN
+					if ($acceptedPluginChecks + count($pluginChecks) >= DOCTOR_PLUGIN_MAX_CHECKS_PER_PLUGIN
 						|| count($checks) + count($pluginChecks) >= DOCTOR_PLUGIN_MAX_CHECKS_TOTAL) {
 						break;
 					}
@@ -411,7 +426,7 @@ function doctor_collect_plugin_extensions($existingIds = [], $mode = 'run') {
 				}
 
 				foreach ($rawAttachments as $rawAttachment) {
-					if (count($pluginAttachments) >= DOCTOR_PLUGIN_MAX_ATTACHMENTS_PER_PLUGIN
+					if ($acceptedPluginAttachments + count($pluginAttachments) >= DOCTOR_PLUGIN_MAX_ATTACHMENTS_PER_PLUGIN
 						|| count($attachments) + count($pluginAttachments) >= DOCTOR_PLUGIN_MAX_ATTACHMENTS_TOTAL) {
 						break;
 					}
@@ -441,6 +456,8 @@ function doctor_collect_plugin_extensions($existingIds = [], $mode = 'run') {
 		foreach ($pluginAttachments as $attachment) {
 			$attachments[] = $attachment;
 		}
+		$pluginCheckCounts[$plugin]      = $acceptedPluginChecks + count($pluginChecks);
+		$pluginAttachmentCounts[$plugin] = $acceptedPluginAttachments + count($pluginAttachments);
 	}
 
 	return ['checks' => $checks, 'attachments' => $attachments];
@@ -621,6 +638,12 @@ function doctor_redact_debug_info($sections) {
 		}
 
 		$sectionPrivate = !empty($section['private']);
+		if (isset($section['label']) && is_string($section['label'])) {
+			$section['label'] = doctor_redact($section['label']);
+		}
+		if (isset($section['description']) && is_string($section['description'])) {
+			$section['description'] = doctor_redact($section['description']);
+		}
 		$fields         = isset($section['fields']) && is_array($section['fields']) ? $section['fields'] : [];
 		$maskedFields   = [];
 
@@ -628,14 +651,19 @@ function doctor_redact_debug_info($sections) {
 			if (!is_array($field)) {
 				continue;
 			}
+			if (isset($field['label']) && is_string($field['label'])) {
+				$field['label'] = doctor_redact($field['label']);
+			}
 			$fieldPrivate = $sectionPrivate || !empty($field['private']);
 			if ($fieldPrivate) {
 				$field['value'] = '[private]';
 				if (array_key_exists('debug', $field)) {
 					$field['debug'] = '[private]';
 				}
-			} elseif (isset($field['value']) && is_string($field['value'])) {
-				$field['value'] = doctor_redact($field['value']);
+			} else {
+				if (isset($field['value']) && is_string($field['value'])) {
+					$field['value'] = doctor_redact($field['value']);
+				}
 				if (isset($field['debug']) && is_string($field['debug'])) {
 					$field['debug'] = doctor_redact($field['debug']);
 				}
@@ -718,7 +746,8 @@ function doctor_collect_plugin_debug_info() {
 		return $sections;
 	}
 
-	$integrated = is_array($plugins_integrated) ? $plugins_integrated : [];
+	$integrated          = is_array($plugins_integrated) ? $plugins_integrated : [];
+	$pluginSectionCounts = [];
 
 	foreach ($hooks as $hook) {
 		if (!is_array($hook) || !isset($hook['name'], $hook['file'], $hook['function'])
@@ -750,6 +779,11 @@ function doctor_collect_plugin_debug_info() {
 			break;
 		}
 
+		$acceptedForPlugin = isset($pluginSectionCounts[$plugin]) ? $pluginSectionCounts[$plugin] : 0;
+		if ($acceptedForPlugin >= DOCTOR_PLUGIN_MAX_DEBUG_SECTIONS_PER_PLUGIN) {
+			continue;
+		}
+
 		$pluginSections = [];
 		$failed         = false;
 		$errorMessage   = '';
@@ -774,7 +808,7 @@ function doctor_collect_plugin_debug_info() {
 				$rejected    = 0;
 
 				foreach ($rawSections as $rawSection) {
-					if (count($pluginSections) >= DOCTOR_PLUGIN_MAX_DEBUG_SECTIONS_PER_PLUGIN
+					if ($acceptedForPlugin + count($pluginSections) >= DOCTOR_PLUGIN_MAX_DEBUG_SECTIONS_PER_PLUGIN
 						|| count($sections) + count($pluginSections) >= DOCTOR_PLUGIN_MAX_DEBUG_SECTIONS_TOTAL) {
 						break;
 					}
@@ -809,6 +843,7 @@ function doctor_collect_plugin_debug_info() {
 		foreach ($pluginSections as $section) {
 			$sections[] = $section;
 		}
+		$pluginSectionCounts[$plugin] = $acceptedForPlugin + count($pluginSections);
 	}
 
 	return $sections;

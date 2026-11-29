@@ -18,6 +18,14 @@
  */
 
 /**
+ * Revision suffix paired with INFO's version so hook additions trigger
+ * re-registration on existing installs without bumping the release tag early.
+ */
+if (!defined('DOCTOR_HOOKS_SCHEMA_VERSION')) {
+	define('DOCTOR_HOOKS_SCHEMA_VERSION', '2');
+}
+
+/**
  * Install the Doctor plugin hooks, realms, and workflow tables.
  *
  * @return void
@@ -120,13 +128,14 @@ function plugin_doctor_version() {
 function doctor_config_arrays() {
 	global $menu;
 
-	// Installs enabled before a version that added hooks still need them registered.
-	$info    = plugin_doctor_version();
-	$version = isset($info['version']) ? $info['version'] : '';
+	// Installs enabled before a version or hook revision that added hooks still need them registered.
+	$info         = plugin_doctor_version();
+	$version      = isset($info['version']) ? $info['version'] : '';
+	$hooksVersion = $version !== '' ? $version . ':' . DOCTOR_HOOKS_SCHEMA_VERSION : '';
 
-	if ($version !== '' && read_config_option('doctor_hooks_version') !== $version) {
+	if ($hooksVersion !== '' && read_config_option('doctor_hooks_version') !== $hooksVersion) {
 		doctor_setup_hooks(true);
-		set_config_option('doctor_hooks_version', $version);
+		set_config_option('doctor_hooks_version', $hooksVersion);
 	}
 
 	require_once __DIR__ . '/doctor_access.php';
@@ -429,14 +438,52 @@ function doctor_casc_validate($payload) {
 		}
 	}
 
-	if (isset($resolved['doctor_disk_fail_percent'], $resolved['doctor_disk_warn_percent'])
-		&& (int) $resolved['doctor_disk_fail_percent'] >= (int) $resolved['doctor_disk_warn_percent']) {
-		$errors[] = 'doctor_disk_fail_percent must be lower than doctor_disk_warn_percent.';
+	$needsCurrent = (isset($resolved['doctor_disk_fail_percent']) && !array_key_exists('doctor_disk_warn_percent', $values))
+		|| (isset($resolved['doctor_disk_warn_percent']) && !array_key_exists('doctor_disk_fail_percent', $values))
+		|| (isset($resolved['doctor_clock_warn_seconds']) && !array_key_exists('doctor_clock_fail_seconds', $values))
+		|| (isset($resolved['doctor_clock_fail_seconds']) && !array_key_exists('doctor_clock_warn_seconds', $values));
+	$currentConfig = $needsCurrent ? doctor_casc_export()['config'] : [];
+
+	$diskFailPresent = isset($resolved['doctor_disk_fail_percent']);
+	$diskWarnPresent = isset($resolved['doctor_disk_warn_percent']);
+	if (($diskFailPresent && $diskWarnPresent)
+		|| ($diskFailPresent && !array_key_exists('doctor_disk_warn_percent', $values))
+		|| ($diskWarnPresent && !array_key_exists('doctor_disk_fail_percent', $values))) {
+		$effectiveDiskFail = $diskFailPresent
+			? (int) $resolved['doctor_disk_fail_percent']
+			: (isset($currentConfig['doctor_disk_fail_percent']) && preg_match('/\A[0-9]+\z/', $currentConfig['doctor_disk_fail_percent'])
+				? (int) $currentConfig['doctor_disk_fail_percent']
+				: (int) $allowed['doctor_disk_fail_percent']['default']);
+		$effectiveDiskWarn = $diskWarnPresent
+			? (int) $resolved['doctor_disk_warn_percent']
+			: (isset($currentConfig['doctor_disk_warn_percent']) && preg_match('/\A[0-9]+\z/', $currentConfig['doctor_disk_warn_percent'])
+				? (int) $currentConfig['doctor_disk_warn_percent']
+				: (int) $allowed['doctor_disk_warn_percent']['default']);
+
+		if ($effectiveDiskFail >= $effectiveDiskWarn) {
+			$errors[] = 'doctor_disk_fail_percent must be lower than doctor_disk_warn_percent.';
+		}
 	}
 
-	if (isset($resolved['doctor_clock_warn_seconds'], $resolved['doctor_clock_fail_seconds'])
-		&& (int) $resolved['doctor_clock_warn_seconds'] >= (int) $resolved['doctor_clock_fail_seconds']) {
-		$errors[] = 'doctor_clock_warn_seconds must be lower than doctor_clock_fail_seconds.';
+	$clockWarnPresent = isset($resolved['doctor_clock_warn_seconds']);
+	$clockFailPresent = isset($resolved['doctor_clock_fail_seconds']);
+	if (($clockWarnPresent && $clockFailPresent)
+		|| ($clockWarnPresent && !array_key_exists('doctor_clock_fail_seconds', $values))
+		|| ($clockFailPresent && !array_key_exists('doctor_clock_warn_seconds', $values))) {
+		$effectiveClockWarn = $clockWarnPresent
+			? (int) $resolved['doctor_clock_warn_seconds']
+			: (isset($currentConfig['doctor_clock_warn_seconds']) && preg_match('/\A[0-9]+\z/', $currentConfig['doctor_clock_warn_seconds'])
+				? (int) $currentConfig['doctor_clock_warn_seconds']
+				: (int) $allowed['doctor_clock_warn_seconds']['default']);
+		$effectiveClockFail = $clockFailPresent
+			? (int) $resolved['doctor_clock_fail_seconds']
+			: (isset($currentConfig['doctor_clock_fail_seconds']) && preg_match('/\A[0-9]+\z/', $currentConfig['doctor_clock_fail_seconds'])
+				? (int) $currentConfig['doctor_clock_fail_seconds']
+				: (int) $allowed['doctor_clock_fail_seconds']['default']);
+
+		if ($effectiveClockWarn >= $effectiveClockFail) {
+			$errors[] = 'doctor_clock_warn_seconds must be lower than doctor_clock_fail_seconds.';
+		}
 	}
 
 	return $errors;
@@ -498,32 +545,70 @@ function doctor_casc_plan($desired, $options = []) {
 }
 
 /**
- * Validate and apply declarative Doctor configuration changes.
+ * Validate and apply declarative Doctor configuration changes, confirming each
+ * planned write persisted in storage rather than trusting Cacti's in-process
+ * option cache.
  *
  * @param mixed $desired
  * @param string $planHash
  * @param array<string,mixed> $options
- * @return array{ok:bool,applied:bool,errors:array<int,string>,changes:array<int,array<string,mixed>>}
+ * @return array{ok:bool,applied:bool,errors:array<int,string>,failed_keys:array<int,string>,changes:array<int,array<string,mixed>>}
  */
 function doctor_casc_apply($desired, $planHash = '', $options = []) {
 	unset($planHash);
 	$errors = doctor_casc_validate($desired);
 	if ($errors !== []) {
-		return ['ok' => false, 'applied' => false, 'errors' => $errors, 'changes' => []];
+		return ['ok' => false, 'applied' => false, 'errors' => $errors, 'failed_keys' => [], 'changes' => []];
 	}
 
-	$changes = doctor_casc_plan($desired, $options);
+	$changes        = doctor_casc_plan($desired, $options);
+	$appliedChanges = [];
+	$failedKeys     = [];
+	$applyErrors    = [];
+
 	foreach ($changes as $change) {
-		if (isset($change['operation'], $change['key'], $change['to']) && $change['operation'] === 'update') {
-			set_config_option((string) $change['key'], (string) $change['to']);
+		if (!isset($change['operation'], $change['key'], $change['to']) || $change['operation'] !== 'update') {
+			continue;
+		}
+
+		$key    = (string) $change['key'];
+		$target = (string) $change['to'];
+		set_config_option($key, $target);
+
+		// Read directly from the settings table so a failed DB write masked by
+		// set_config_option()'s in-process cache cannot report success.
+		if (function_exists('db_fetch_cell_prepared')) {
+			$stored = db_fetch_cell_prepared('SELECT value FROM settings WHERE name = ?', [$key], '', false);
+		} else {
+			$stored = read_config_option($key, true);
+		}
+
+		if ($stored === false || $stored === null || (string) $stored !== $target) {
+			$failedKeys[]  = $key;
+			$applyErrors[] = 'Failed to persist configuration key: ' . $key;
+			// Refresh Cacti's in-process option cache from storage when possible.
+			read_config_option($key, true);
+		} else {
+			$appliedChanges[] = $change;
 		}
 	}
 
+	if ($failedKeys !== []) {
+		return [
+			'ok'          => false,
+			'applied'     => false,
+			'errors'      => $applyErrors,
+			'failed_keys' => $failedKeys,
+			'changes'     => $appliedChanges
+		];
+	}
+
 	return [
-		'ok'      => true,
-		'applied' => true,
-		'errors'  => [],
-		'changes' => $changes
+		'ok'          => true,
+		'applied'     => true,
+		'errors'      => [],
+		'failed_keys' => [],
+		'changes'     => $appliedChanges
 	];
 }
 

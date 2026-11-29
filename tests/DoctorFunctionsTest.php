@@ -843,6 +843,35 @@ test('long quoted secrets are redacted rather than emptying the text', function 
 	}
 });
 
+test('multiline secret keys with values on the following line are redacted in the same chunk', function () {
+	$input = implode("\n", [
+		'header: ok',
+		'password:',
+		'  "deployment-credential"',
+		'api_key:',
+		"  'single-quoted-cred'",
+		'token:',
+		'"unindented-quoted-cred"',
+		'secret=',
+		'  "equals-nextline-cred"',
+		'passphrase:',
+		'  unquoted-nextline-cred',
+		'inline_password: "inline-cred"',
+		'footer: visible'
+	]);
+	$redacted = doctor_redact($input);
+
+	expect($redacted)->not->toContain('deployment-credential')
+		->and($redacted)->not->toContain('single-quoted-cred')
+		->and($redacted)->not->toContain('unindented-quoted-cred')
+		->and($redacted)->not->toContain('equals-nextline-cred')
+		->and($redacted)->not->toContain('unquoted-nextline-cred')
+		->and($redacted)->not->toContain('inline-cred')
+		->and($redacted)->toContain('header: ok')
+		->and($redacted)->toContain('footer: visible')
+		->and($redacted)->toContain('[redacted]');
+});
+
 test('redaction withholds the text when a pattern fails', function () {
 	$jit = ini_get('pcre.jit');
 	$limit = ini_get('pcre.backtrack_limit');

@@ -76,7 +76,7 @@ if (!function_exists('doctor_test_collect_phpdoc_violations')) {
 				if (is_array($tokens[$j]) && $tokens[$j][0] === T_WHITESPACE) {
 					continue;
 				}
-				if ($tokens[$j] === '&') {
+				if ($tokens[$j] === '&' || (is_array($tokens[$j]) && $tokens[$j][1] === '&')) {
 					continue;
 				}
 				if (is_array($tokens[$j]) && $tokens[$j][0] === T_STRING) {
@@ -215,4 +215,16 @@ test('100% of production PHP functions, classes, and methods have complete PHPDo
 	}
 
 	expect($violations)->toBe([]);
+});
+
+test('PHPDoc coverage collector flags undocumented reference-returning named functions while skipping closures', function () {
+	$tmp = tempnam(sys_get_temp_dir(), 'doctor-phpdoc-');
+	expect($tmp)->not->toBeFalse();
+	file_put_contents($tmp, "<?php\nfunction &undocumented_ref(\$value) {\n\treturn \$value;\n}\n\$closure = function &(\$x) {\n\treturn \$x;\n};\n");
+	try {
+		$violations = doctor_test_collect_phpdoc_violations($tmp, 'fixture.php');
+	} finally {
+		@unlink($tmp);
+	}
+	expect($violations)->toBe(['fixture.php:2 function undocumented_ref() is missing a PHPDoc block']);
 });

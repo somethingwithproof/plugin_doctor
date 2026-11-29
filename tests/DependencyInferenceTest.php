@@ -34,8 +34,12 @@ test('dependency graph models the Cacti causal chain and maps check IDs to nodes
 
 	expect(doctor_dependency_node('database.connection'))->toBe('database')
 		->and(doctor_dependency_node('poller.freshness'))->toBe('poller')
-		->and(doctor_dependency_node('filesystem.disk_space'))->toBe('filesystem')
+		->and(doctor_dependency_node('filesystem.rrd_files'))->toBe('filesystem')
+		->and(doctor_dependency_node('filesystem.rrd_stale'))->toBe('filesystem')
 		->and(doctor_dependency_node('rrd.freshness'))->toBe('filesystem')
+		->and(doctor_dependency_node('filesystem.disk_space'))->toBeNull()
+		->and(doctor_dependency_node('filesystem.runtime_directories'))->toBeNull()
+		->and(doctor_dependency_node('filesystem.config'))->toBeNull()
 		->and(doctor_dependency_node('poller.remote'))->toBe('remote_collectors')
 		->and(doctor_dependency_node('cacti.plugin_files'))->toBe('plugins')
 		->and(doctor_dependency_node(['id' => 'sample.queue', 'plugin' => 'sample']))->toBe('plugins')
@@ -107,7 +111,7 @@ test('intermediate upstream failure groups only downstream nodes and does not su
 	$results = [
 		doctor_result('database.connection', 'Database', 'pass', 'Database connection', 'OK.'),
 		doctor_result('poller.freshness', 'Poller', 'pass', 'Main poller freshness', 'OK.'),
-		doctor_result('filesystem.disk_space', 'Filesystem', 'fail', 'RRA disk space', 'Disk full.'),
+		doctor_result('filesystem.rrd_files', 'Filesystem', 'fail', 'RRD files', 'Missing RRD files.'),
 		doctor_result('poller.remote', 'Poller', 'fail', 'Remote pollers', 'Sync failed.'),
 		doctor_result('cacti.plugin_files', 'Cacti', 'warn', 'Enabled plugin files', 'Warning.'),
 		doctor_result('binary.snmpwalk', 'Prerequisites', 'fail', 'Net-SNMP snmpwalk', 'Missing binary.')
@@ -119,16 +123,39 @@ test('intermediate upstream failure groups only downstream nodes and does not su
 		$byId[$item['id']] = $item;
 	}
 
-	expect($byId['filesystem.disk_space']['suppressed_symptoms'])->toBe(['poller.remote', 'cacti.plugin_files'])
-		->and($byId['poller.remote']['root_cause_id'])->toBe('filesystem.disk_space')
-		->and($byId['cacti.plugin_files']['root_cause_id'])->toBe('filesystem.disk_space')
+	expect($byId['filesystem.rrd_files']['suppressed_symptoms'])->toBe(['poller.remote', 'cacti.plugin_files'])
+		->and($byId['poller.remote']['root_cause_id'])->toBe('filesystem.rrd_files')
+		->and($byId['cacti.plugin_files']['root_cause_id'])->toBe('filesystem.rrd_files')
 		->and($byId['binary.snmpwalk'])->not->toHaveKey('root_cause_id')
 		->and($byId['binary.snmpwalk'])->not->toHaveKey('suppressed_symptoms')
 		->and($byId['database.connection'])->not->toHaveKey('suppressed_symptoms');
 
 	$summary = doctor_dependency_summary($inferred);
-	expect($summary['root_causes'])->toBe(['filesystem.disk_space', 'binary.snmpwalk'])
+	expect($summary['root_causes'])->toBe(['filesystem.rrd_files', 'binary.snmpwalk'])
 		->and($summary['suppressed'])->toBe(['poller.remote', 'cacti.plugin_files']);
+});
+
+test('independent disk capacity failures are never suppressed by database failures', function () {
+	$results = [
+		doctor_result('database.charset', 'Prerequisites', 'fail', 'Database character set', 'Not utf8mb4.'),
+		doctor_result('filesystem.disk_space', 'Filesystem', 'fail', 'RRA disk space', 'Disk full.'),
+		doctor_result('filesystem.runtime_directories', 'Filesystem', 'fail', 'Runtime directories', 'Cache not writable.')
+	];
+
+	$inferred = doctor_infer_root_causes($results);
+	$byId     = [];
+	foreach ($inferred as $item) {
+		$byId[$item['id']] = $item;
+	}
+
+	expect($byId['database.charset'])->not->toHaveKey('root_cause_id')
+		->and($byId['database.charset'])->not->toHaveKey('suppressed_symptoms')
+		->and($byId['filesystem.disk_space'])->not->toHaveKey('root_cause_id')
+		->and($byId['filesystem.runtime_directories'])->not->toHaveKey('root_cause_id');
+
+	$summary = doctor_dependency_summary($inferred);
+	expect($summary['root_causes'])->toBe(['database.charset', 'filesystem.disk_space', 'filesystem.runtime_directories'])
+		->and($summary['suppressed'])->toBe([]);
 });
 
 test('healthy or warning-only upstream nodes never suppress downstream issues', function () {

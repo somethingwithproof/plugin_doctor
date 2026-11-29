@@ -133,7 +133,7 @@ function doctor_web_results($results) {
 		}
 		$isPlugin = isset($result['plugin']) && is_string($result['plugin']) && $result['plugin'] !== '' && $result['plugin'] !== 'doctor';
 		$repair   = !$isPlugin && isset($result['repair']) && isset(doctor_available_repairs()[$result['repair']]) ? $result['repair'] : '';
-		$entry    = doctor_result($result['id'], (string) $result['category'], $result['status'], doctor_redact((string) $result['summary']), doctor_redact((string) $result['detail']), $repair,
+		$entry    = doctor_result($result['id'], doctor_redact((string) $result['category']), $result['status'], doctor_redact((string) $result['summary']), doctor_redact((string) $result['detail']), $repair,
 			isset($result['assessment']) ? $result['assessment'] : 'assessed');
 		if ($isPlugin) {
 			$entry['plugin'] = $result['plugin'];

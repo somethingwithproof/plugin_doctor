@@ -2227,18 +2227,29 @@ function doctor_redact_patterns($text) {
 			continue;
 		}
 
-		// Group immediately following empty or indented lines when this line
-		// could start a multiline YAML quoted scalar.
+		// Group immediately following empty or indented lines whenever a secret
+		// keyword line has a separator, including when the value or opening
+		// quote appears on the next line.
 		$chunkLines = array($line);
 		$i++;
 
-		if ($hasKeyword === 1 && strpos($line, ':') !== false
-			&& (strpos($line, '"') !== false || strpos($line, "'") !== false)) {
+		if ($hasKeyword === 1 && (strpos($line, ':') !== false || strpos($line, '=') !== false)) {
+			$trimmedEnd    = rtrim($line, " \t\r");
+			$lastChar      = $trimmedEnd !== '' ? substr($trimmedEnd, -1) : '';
+			$awaitingValue = $lastChar === ':' || $lastChar === '=';
+
 			while ($i < $lineCount) {
 				$next = $lines[$i];
 				if ($next === '' || $next === "\r" || $next[0] === ' ' || $next[0] === "\t") {
 					$chunkLines[] = $next;
 					$i++;
+					if ($next !== '' && $next !== "\r") {
+						$awaitingValue = false;
+					}
+				} elseif ($awaitingValue && ($next[0] === '"' || $next[0] === "'")) {
+					$chunkLines[]  = $next;
+					$i++;
+					$awaitingValue = false;
 				} else {
 					break;
 				}
