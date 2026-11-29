@@ -60,4 +60,4 @@ All production PHP changes retain strict PHP 5.4 syntax compatibility and fail-c
 
 ## Telemetry Overhead
 
-Self-graphing script-server telemetry (`scripts/ss_doctor_stats.php`) computes `checks_total`, `checks_ok`, `checks_warn`, `checks_fail`, `root_causes`, `suppressed_symptoms`, and `plugin_checks` in a single linear pass over the check results plus the `O(C)` dependency summary. On execution or database failure, every field returns RRDtool unknown (`U`) rather than `0`.
+Self-graphing script-server telemetry (`scripts/ss_doctor_stats.php`) computes `checks_total`, `checks_ok`, `checks_warn`, `checks_fail`, `root_causes`, `suppressed_symptoms`, and `plugin_checks` in a single linear pass over the check results plus the `O(C)` dependency summary. When `doctor_run_checks()` throws an exception or returns a non-array value (or when the script cannot locate Cacti's bootstrap), every field returns RRDtool unknown (`U`) rather than `0`; non-throwing database check failures remain part of the returned results array and are reported in the numeric counters (`checks_fail` and `root_causes`).

@@ -974,7 +974,7 @@ msgstr "Cacti Doctor uz %s: %d kļūmes, %d brīdinājumi"
 #: doctor_functions.php
 #, php-format
 msgid "%d Cacti Doctor checks changed status on %s."
-msgstr "%d Cacti Doctor pārbaudes mainīja statusu uz %s."
+msgstr "%d Cacti Doctor pārbaudes mainīja statusu resursdatorā %s."
 
 #: doctor_functions.php
 #, php-format
