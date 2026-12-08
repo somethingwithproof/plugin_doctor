@@ -59,6 +59,10 @@ msgid "Device permissions could not be evaluated."
 msgstr "Ruhusa za kifaa hazikuweza kutathminiwa."
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr "Angalia Mipangilio > Njia na uthibitishe kuwa akaunti ya seva ya wavuti ya Cacti inaweza kuendesha faili ya PHP CLI iliyosanidiwa."
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr "PHP CLI iliyosanidiwa haiwezi kuendesha ukaguzi wa Doctor."
 

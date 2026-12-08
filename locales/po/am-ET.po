@@ -59,6 +59,10 @@ msgid "Device permissions could not be evaluated."
 msgstr "የመሣሪያ ፈቃዶችን መገምገም አልተቻለም።"
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr "በቅንብሮች > ዱካዎች ስር ይመልከቱ። የCacti ድር አገልጋይ መለያ የተዋቀረውን የPHP CLI ፋይል ማስኬድ እንደሚችል ያረጋግጡ።"
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr "የተዋቀረው PHP CLI የDoctor ፍተሻዎችን ማስኬድ አይችልም።"
 

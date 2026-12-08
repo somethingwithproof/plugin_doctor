@@ -59,6 +59,10 @@ msgid "Device permissions could not be evaluated."
 msgstr "Дозволе за уређаје нису могле бити оцењене."
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr "У одељку Подешавања > Путање проверите да ли налог веб-сервера Cacti може да покрене подешену PHP CLI датотеку."
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr "Конфигурисани PHP CLI не може да покрене провере додатка Doctor."
 

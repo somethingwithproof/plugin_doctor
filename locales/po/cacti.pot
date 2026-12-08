@@ -58,6 +58,10 @@ msgid "Device permissions could not be evaluated."
 msgstr ""
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr ""
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr ""
 

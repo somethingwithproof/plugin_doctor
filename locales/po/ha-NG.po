@@ -59,6 +59,10 @@ msgid "Device permissions could not be evaluated."
 msgstr "Ba a iya tantance izinin na'ura ba."
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr "Duba Saituna > Hanyoyi kuma ka tabbatar cewa asusun sabar yanar gizon Cacti zai iya gudanar da fayil ɗin PHP CLI da aka saita."
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr "PHP CLI da aka saita ba za ta iya gudanar da binciken Doctor ba."
 
