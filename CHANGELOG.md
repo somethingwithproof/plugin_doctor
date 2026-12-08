@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-08
+
+- Add the `doctor_register_checks` hook for diagnostic checks from enabled plugins. Expose read-only `doctor-list-checks` and `doctor-run-checks` MCP abilities with results scoped to the token owner's Cacti permissions.
+- Expand the packaged translations to 53 locales and include localized READMEs.
 - Keep scheduled checks on their configured cadence instead of slipping one polling cycle per run, treat results as current for the interval plus one polling cycle, and back off retries after incomplete runs.
 - Sample RRD freshness and RRD file checks on an hourly rotation and assess the sampled files, instead of reporting a permanent unassessed warning above 500 data sources or when any file is missing.
 - Fall back to cumulative database counters when a scheduled interval is too quiet, and reject intervals that span a restart or `FLUSH STATUS`.
