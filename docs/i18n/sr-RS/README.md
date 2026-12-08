@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: fd9c9077ea669ac86f060bf44681843488470fbae5164fe767700a85d407f604 -->
+<!-- Source: README.md; SHA256: 1aa49aaab91965845046a64b3993b062a996ab361a759f3afac79432d747510f -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
@@ -22,7 +22,7 @@
 
 Cacti Doctor је додатак за Cacti који у једном пролазу дијагностикује инсталацију и примењује мање поправке само када то администратор затражи.
 
-**Статус: у развоју, пре верзије 1.0.** Најновије издање је [0.6.1](https://github.com/somethingwithproof/plugin_doctor/releases/tag/v0.6.1). Ова закрпа додаје каталоге за хинди и арапски језик и преведене корисничке водиче уз приступ ограничен улогама, вођену дијагнозу, циљане провере свежине RRD датотека, прегледе поправки и историју ревизије, изузетке за прихваћена упозорења и преводе из верзије 0.6.0. Детаље погледајте у [CHANGELOG.md](../../../CHANGELOG.md).
+**Статус: у развоју, пре верзије 1.0.** Најновије издање је [0.7.0](https://github.com/somethingwithproof/plugin_doctor/releases/tag/v0.7.0). Детаље погледајте у [CHANGELOG.md](../../../CHANGELOG.md).
 
 ## Снимци екрана
 
