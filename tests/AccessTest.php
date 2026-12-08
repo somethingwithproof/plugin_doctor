@@ -21,6 +21,7 @@
 require_once __DIR__ . '/CactiStubs.php';
 require_once dirname(__DIR__) . '/doctor_functions.php';
 require_once dirname(__DIR__) . '/doctor_access.php';
+require_once dirname(__DIR__) . '/doctor_abilities.php';
 require_once dirname(__DIR__) . '/setup.php';
 
 beforeEach(function () {
