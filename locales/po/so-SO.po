@@ -59,6 +59,10 @@ msgid "Device permissions could not be evaluated."
 msgstr "Ogolaanshooyinka qalabka lama qiimayn karin."
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr "Hubi Dejinta > Waddooyinka oo xaqiiji in koontada adeegaha shabakadda Cacti ay socodsiin karto faylka PHP CLI ee la dejiyey."
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr "PHP CLI-ga la habeeyay ma wadi karo hubinnada Doctor."
 

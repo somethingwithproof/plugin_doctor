@@ -21,6 +21,7 @@
 require_once __DIR__ . '/CactiStubs.php';
 require_once dirname(__DIR__) . '/doctor_functions.php';
 require_once dirname(__DIR__) . '/doctor_access.php';
+require_once dirname(__DIR__) . '/doctor_abilities.php';
 require_once dirname(__DIR__) . '/setup.php';
 
 beforeEach(function () {
@@ -63,7 +64,10 @@ test('web device outages without a failure time sort last like the CLI check', f
 	$GLOBALS['doctor_test_allowed_device_orders'] = [];
 	$GLOBALS['doctor_test_allowed_devices'] = [];
 	doctor_visible_devices();
-	expect($GLOBALS['doctor_test_allowed_device_orders'][0])->toBe('COALESCE(UNIX_TIMESTAMP(h.status_fail_date), 0) <= 0, h.status_fail_date, h.id');
+	doctor_ability_visible_devices(12);
+	expect($GLOBALS['doctor_test_allowed_device_orders'])->toHaveCount(2);
+	expect($GLOBALS['doctor_test_allowed_device_orders'][1])->toBe($GLOBALS['doctor_test_allowed_device_orders'][0]);
+	expect($GLOBALS['doctor_test_allowed_device_orders'][0])->toBe('COALESCE(UNIX_TIMESTAMP(status_fail_date), 0) <= 0, status_fail_date, id');
 });
 
 test('registration keeps legacy grants on Administrator and does not merge realms', function () {
@@ -101,7 +105,7 @@ test('viewer rows use the producer category for checks whose prefix spans severa
 test('the web device list orders outages without a failure time last', function () {
 	$GLOBALS['doctor_test_allowed_devices'] = [];
 	doctor_visible_devices();
-	expect($GLOBALS['doctor_test_device_order'])->toContain('UNIX_TIMESTAMP(h.status_fail_date)');
+	expect($GLOBALS['doctor_test_device_order'])->toContain('UNIX_TIMESTAMP(status_fail_date)');
 });
 
 test('web reports redact secrets and replace global device and log information', function () {
@@ -151,7 +155,9 @@ test('the bounded web runner validates a real CLI report and filters its output'
 	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($base . '/run.php'), $output, $code);
 	expect(json_decode(implode("\n", $output), true))->toHaveKey('error');
 	$GLOBALS['doctor_test_settings']['path_php_binary'] = '/usr/bin/unexpected';
-	expect(doctor_run_web_checks())->toHaveKey('error');
+	$error = doctor_run_web_checks()['error'];
+	expect($error)->toContain('Settings > Paths')
+		->and(implode(' ', $GLOBALS['doctor_test_log']))->toContain('Settings > Paths');
 });
 
 test('incomplete realm registration remains eligible for retry', function () {

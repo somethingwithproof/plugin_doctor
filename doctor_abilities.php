@@ -96,8 +96,7 @@ function doctor_ability_visible_devices($userId) {
 		return doctor_result('devices.health', 'Devices', 'warn', 'Device availability', 'Device permissions could not be evaluated.', '', 'not_assessed');
 	}
 
-	$total   = -1;
-	$devices = get_allowed_devices("h.disabled = ''", 'COALESCE(UNIX_TIMESTAMP(h.status_fail_date), 0) <= 0, h.status_fail_date, h.id', '', $total, (int) $userId);
+	$devices = doctor_visible_device_rows($userId);
 	$counts  = ['total' => 0, 'down' => 0, 'recovering' => 0];
 	$offenders = [];
 

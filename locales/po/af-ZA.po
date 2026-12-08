@@ -59,6 +59,10 @@ msgid "Device permissions could not be evaluated."
 msgstr "Toesteltoestemmings kon nie geëvalueer word nie."
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr "Gaan na Instellings > Paaie en maak seker dat die Cacti-webbedienerrekening die ingestelde PHP CLI-lêer kan uitvoer."
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr "Die opgestelde PHP CLI kan nie Doctor-kontroles uitvoer nie."
 

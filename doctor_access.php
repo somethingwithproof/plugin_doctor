@@ -86,6 +86,17 @@ function doctor_action_status($action, $method, $csrf) {
 }
 
 /**
+ * Return enabled devices visible to the current session or a named Cacti user.
+ *
+ * @param int $userId Cacti user ID, or zero for the current session.
+ * @return array<int,array<string,mixed>> Device rows ordered by outage age.
+ */
+function doctor_visible_device_rows($userId = 0) {
+	$total = -1;
+	return get_allowed_devices("h.disabled = ''", 'COALESCE(UNIX_TIMESTAMP(status_fail_date), 0) <= 0, status_fail_date, id', '', $total, (int) $userId);
+}
+
+/**
  * Device counts and descriptions must use the current user's Cacti ACLs.
  *
  * @return array<string,mixed>
@@ -95,7 +106,7 @@ function doctor_visible_devices() {
 		return doctor_result('devices.health', 'Devices', 'warn', __('Device availability', 'doctor'), __('Device permissions could not be evaluated.', 'doctor'), '', 'not_assessed');
 	}
 	// Match the CLI check: outages without a recorded failure time sort last.
-	$devices = get_allowed_devices("h.disabled = ''", 'COALESCE(UNIX_TIMESTAMP(h.status_fail_date), 0) <= 0, h.status_fail_date, h.id');
+	$devices = doctor_visible_device_rows();
 	$counts = ['total' => 0, 'down' => 0, 'recovering' => 0];
 	$offenders = [];
 	foreach ($devices as $device) {
@@ -167,8 +178,14 @@ function doctor_web_results($results) {
 function doctor_run_web_checks() {
 	$php = (string) read_config_option('path_php_binary');
 	$refusal = doctor_binary_execution_refusal('path_php_binary', $php, doctor_running_as_root());
-	if ($refusal !== '' || !is_file($php) || !is_executable($php)) {
-		return ['error' => __('The configured PHP CLI cannot run Doctor checks.', 'doctor')];
+	if ($php === '' || !is_file($php) || !is_executable($php)) {
+		$refusal = __('Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file.', 'doctor');
+	}
+	if ($refusal !== '') {
+		$message = __('The configured PHP CLI cannot run Doctor checks.', 'doctor') . ' ' . $refusal;
+		cacti_log(doctor_redact(str_replace(["\r", "\n"], ' ', $message)), false, 'DOCTOR');
+
+		return ['error' => $message];
 	}
 	$run = doctor_process([$php, doctor_base_path() . '/plugins/doctor/cli/doctor.php', '--json'], 120);
 	$report = json_decode($run['stdout'], true);

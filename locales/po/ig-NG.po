@@ -59,6 +59,10 @@ msgid "Device permissions could not be evaluated."
 msgstr "Enweghị ike ịnwale ikike ngwaọrụ."
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr "Lelee Ntọala > Ụzọ ma hụ na akaụntụ sava webụ Cacti nwere ike ịgba faịlụ PHP CLI a họpụtara."
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr "PHP CLI a haziri enweghị ike ịgba nyocha Doctor."
 

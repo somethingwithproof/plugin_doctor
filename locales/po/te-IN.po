@@ -59,6 +59,10 @@ msgid "Device permissions could not be evaluated."
 msgstr "పరికర అనుమతులను మూల్యాంకనం చేయడం సాధ్యం కాలేదు."
 
 #: doctor_access.php
+msgid "Check Settings > Paths and confirm that the Cacti web server account can execute the configured PHP CLI file."
+msgstr "సెట్టింగ్‌లు > మార్గాలు విభాగంలో తనిఖీ చేసి, అమర్చిన PHP CLI ఫైల్‌ను Cacti వెబ్ సర్వర్ ఖాతా అమలు చేయగలదని నిర్ధారించండి."
+
+#: doctor_access.php
 msgid "The configured PHP CLI cannot run Doctor checks."
 msgstr "కాన్ఫిగర్ చేసిన PHP CLI Doctor తనిఖీలను అమలు చేయలేదు."
 

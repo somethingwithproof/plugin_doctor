@@ -980,7 +980,6 @@ function doctor_check_runtime_directories($base = null) {
  */
 function doctor_check_config_file_security($path = null) {
 	$path = $path === null ? doctor_base_path() . '/include/config.php' : $path;
-	$mode = @fileperms($path);
 
 	if (!is_file($path) || !is_readable($path)) {
 		return doctor_result('filesystem.config', 'Filesystem', 'fail', __('Cacti configuration file', 'doctor'), __('include/config.php is missing or unreadable.', 'doctor'));
@@ -990,6 +989,7 @@ function doctor_check_config_file_security($path = null) {
 		return doctor_result('filesystem.config', 'Filesystem', 'pass', __('Cacti configuration file', 'doctor'), __('include/config.php is readable. POSIX mode-bit checks do not apply on Windows.', 'doctor'));
 	}
 
+	$mode = @fileperms($path);
 	if ($mode !== false && ($mode & 0002) !== 0) {
 		return doctor_result('filesystem.config', 'Filesystem', 'fail', __('Cacti configuration file', 'doctor'), __('include/config.php is writable by other users. Remove world-write permission because this file contains database credentials.', 'doctor'));
 	}
@@ -1500,7 +1500,8 @@ function doctor_evaluate_disk_space($free, $total, $path, $warnPercent = 10, $fa
 function doctor_check_disk_space($directory = null) {
 	$directory = $directory === null ? doctor_repair_directories()['rra'] : $directory;
 
-	return doctor_evaluate_disk_space(@disk_free_space($directory), @disk_total_space($directory), $directory, doctor_threshold('doctor_disk_warn_percent', 10), doctor_threshold('doctor_disk_fail_percent', 2));
+	$available = is_dir($directory);
+	return doctor_evaluate_disk_space($available ? @disk_free_space($directory) : false, $available ? @disk_total_space($directory) : false, $directory, doctor_threshold('doctor_disk_warn_percent', 10), doctor_threshold('doctor_disk_fail_percent', 2));
 }
 
 /**
@@ -1639,13 +1640,18 @@ function doctor_check_innodb() {
  * @return array<int,string>|null Null when the log cannot be opened; an empty array is a readable but empty log.
  */
 function doctor_read_log_tail($path, $maxLines = 1000, $bytes = 2097152) {
-	$size   = @filesize($path);
-	$handle = $size !== false ? @fopen($path, 'rb') : false;
+	$handle = is_file($path) && is_readable($path) ? @fopen($path, 'rb') : false;
 
 	if ($handle === false) {
 		return null;
 	}
 
+	$stat = fstat($handle);
+	if ($stat === false) {
+		fclose($handle);
+		return null;
+	}
+	$size = $stat['size'];
 	if ($size > $bytes) {
 		fseek($handle, -$bytes, SEEK_END);
 	}
