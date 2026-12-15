@@ -4,6 +4,7 @@
 
 - Refresh the installed Doctor version in Cacti after an enabled upgrade completes. Retry incomplete hook registration without changing existing realm grants.
 - Log web diagnostic failures under `DOCTOR` with the process error, exit status or invalid report reason. Keep CLI output out of the log (#59).
+- Keep scheduled checks on their normal cadence when the poller refuses to start an alert-only retry.
 
 ## 0.7.0 - 2026-12-08
 
