@@ -29,10 +29,13 @@
  */
 function doctor_process($arguments, $seconds, $limit = 1048576) {
 	$result = ['code' => -1, 'stdout' => '', 'stderr' => '', 'error' => ''];
-	if (!function_exists('proc_open') || !function_exists('proc_terminate')) {
-		$result['code'] = 1;
-		$result['error'] = 'Process supervision is unavailable; enable proc_open and proc_terminate for the poller PHP runtime.';
-		return $result;
+	// Check before spawning so a disabled function cannot leave an unsupervised worker.
+	foreach (['escapeshellarg', 'proc_open', 'stream_set_blocking', 'proc_get_status', 'proc_terminate', 'proc_close'] as $required) {
+		if (!function_exists($required)) {
+			$result['code'] = 1;
+			$result['error'] = 'Process supervision is unavailable. Check ' . $required . ' in the PHP runtime starting the check.';
+			return $result;
+		}
 	}
 	$command = implode(' ', array_map('escapeshellarg', $arguments));
 	if (DIRECTORY_SEPARATOR !== '\\') {

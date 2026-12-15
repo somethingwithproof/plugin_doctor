@@ -144,16 +144,36 @@ test('the bounded web runner validates a real CLI report and filters its output'
 		'require ' . var_export(__DIR__ . '/CactiStubs.php', true) . '; ' .
 		'require ' . var_export(dirname(__DIR__) . '/doctor_functions.php', true) . '; ' .
 		'require ' . var_export(dirname(__DIR__) . '/doctor_access.php', true) . '; ' .
-		'$_SESSION["sess_user_id"] = 7; $GLOBALS["doctor_test_settings"]["path_php_binary"] = PHP_BINARY; echo json_encode(doctor_run_web_checks());';
+		'$_SESSION["sess_user_id"] = 7; $GLOBALS["doctor_test_settings"]["path_php_binary"] = PHP_BINARY; ' .
+		'$report = doctor_run_web_checks(); echo json_encode([$report, $GLOBALS["doctor_test_log"]]);';
 	file_put_contents($base . '/run.php', $script);
-	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($base . '/run.php'), $output, $code);
-	$report = json_decode(implode("\n", $output), true);
-	expect($code)->toBe(0)->and($report)->toHaveKeys(['results', 'time', 'user'])->and($report['user'])->toBe(7)
+	$run = static function ($disabled = '') use ($base) {
+		$ini = $disabled === '' ? '' : ' -d ' . escapeshellarg('disable_functions=' . $disabled);
+		exec(escapeshellarg(PHP_BINARY) . $ini . ' ' . escapeshellarg($base . '/run.php'), $output, $code);
+		expect($code)->toBe(0);
+
+		return json_decode(implode("\n", $output), true);
+	};
+
+	[$report, $logged] = $run();
+	expect($logged)->toBe([])->and($report)->toHaveKeys(['results', 'time', 'user'])->and($report['user'])->toBe(7)
 		->and(json_encode($report))->not->toContain('hidden')->and($report['results'][0]['status'])->toBe('fail');
-	file_put_contents($base . '/plugins/doctor/cli/doctor.php', '<?php echo "invalid";');
-	$output = [];
-	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($base . '/run.php'), $output, $code);
-	expect(json_decode(implode("\n", $output), true))->toHaveKey('error');
+
+	foreach (['invalid report' => 0, 'status 2' => 2] as $reason => $status) {
+		file_put_contents($base . '/plugins/doctor/cli/doctor.php', '<?php echo "private stdout"; fwrite(STDERR, "private stderr"); exit(' . $status . ');');
+		[$report, $logged] = $run();
+		expect($report)->toHaveKey('error')
+			->and(implode(' ', $logged))->toContain('DOCTOR:', $reason)
+			->and(implode(' ', $logged))->not->toContain('private stdout', 'private stderr');
+	}
+
+	foreach (['proc_open', 'proc_terminate', 'proc_get_status', 'proc_close', 'escapeshellarg', 'stream_set_blocking'] as $disabled) {
+		[$report, $logged] = $run($disabled);
+		expect($report)->toHaveKey('error')
+			->and(implode(' ', $logged))->toContain('DOCTOR:', $disabled)
+			->and(implode(' ', $logged))->not->toContain('poller');
+	}
+
 	$GLOBALS['doctor_test_settings']['path_php_binary'] = '/usr/bin/unexpected';
 	$error = doctor_run_web_checks()['error'];
 	expect($error)->toContain('Settings > Paths')
