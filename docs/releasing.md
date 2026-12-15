@@ -71,44 +71,49 @@ development dependencies, tests, workflow files, and untracked files are exclude
 GitHub's automatically generated source archives are not the installable packages.
 
 For a local preview using Python 3.10 or newer, start at the repository root.
-Read the version from the same committed `INFO` file the builder checks.
+Choose an unused output directory in `output`. The commands read the version
+from the committed `INFO` file and set `preview` only after both checksums pass.
 
 ```sh
+unset preview
+output=dist
 version=$(git show HEAD:INFO | python3 -c '
 import configparser, sys
 info = configparser.ConfigParser(interpolation=None)
 info.read_file(sys.stdin)
 print(info["info"]["version"])
 ') &&
-python3 tools/build_release.py --tag "v$version" --output dist &&
-  (cd dist && shasum -a 256 -c SHA256SUMS)
+python3 tools/build_release.py --tag "v$version" --output "$output" &&
+  (CDPATH= cd "$output" && shasum -a 256 -c SHA256SUMS) &&
+  preview=$output
 ```
 
-Use a new output directory for each build. Uncommitted edits are deliberately
-excluded. Archive ordering and timestamps are stable for a given commit and
-build toolchain. Preview assets may be attached to a draft for review; they do
-not establish CI success and must be rebuilt from the final merged tag.
+The builder excludes uncommitted edits. Archive ordering and timestamps
+are stable for a given commit and build toolchain. You may attach previews to a
+draft for review. Check CI separately and rebuild from the final merged tag.
 
 Rollback means restoring the previous plugin directory and, if a release changed
 stored data, following its documented database restoration procedure.
 
 ## Sign and push the tag
 
-Check the version in `dist/release.json` against the release PR. The commands
-below use the tag from the preview and stop if its commit differs from
-`HEAD`. Fetch existing tags first so Git refuses a duplicate locally.
+Stay in the same shell and repository root. Check the version in
+`$preview/release.json` against the release PR. The commands stop if the
+preview is missing or its commit differs from `HEAD`. Fetch existing tags
+first so Git refuses a duplicate locally.
 
 ```sh
+test -n "${preview:-}" &&
 git fetch origin --tags &&
 git merge-base --is-ancestor HEAD origin/develop &&
 tag=$(python3 -c '
 import json, sys
-with open("dist/release.json") as manifest:
+with open(sys.argv[2]) as manifest:
     release = json.load(manifest)
 if release["commit"] != sys.argv[1]:
     sys.exit("Rebuild the preview for this commit")
 print(release["tag"])
-' "$(git rev-parse HEAD)") &&
+' "$(git rev-parse HEAD)" "$preview/release.json") &&
 git tag -s "$tag" -m "Doctor ${tag#v}" &&
 git verify-tag "$tag" &&
 git push origin "refs/tags/$tag"
