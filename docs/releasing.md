@@ -50,12 +50,13 @@ They contain runtime files, logos, translation catalogs (`locales/po` and the co
 development dependencies, tests, workflow files, and untracked files are excluded.
 GitHub's automatically generated source archives are not the installable packages.
 
-For a local preview from the committed `HEAD`, using Python 3.10 or newer:
+For a local preview using Python 3.10 or newer, start at the repository root.
+Read the version from the same committed `INFO` file the builder checks.
 
 ```sh
-python3 tools/build_release.py --tag v0.5.1 --output dist
-cd dist
-shasum -a 256 -c SHA256SUMS
+version=$(git show HEAD:INFO | awk '$1 == "version" {print $3}')
+python3 tools/build_release.py --tag "v$version" --output dist &&
+  (cd dist && shasum -a 256 -c SHA256SUMS)
 ```
 
 Use a new output directory for each build. Uncommitted edits are deliberately
