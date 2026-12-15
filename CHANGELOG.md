@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh the installed Doctor version in Cacti after an enabled upgrade completes. Retry incomplete hook registration without changing existing realm grants.
+
 ## 0.7.0 - 2026-12-08
 
 - Add the `doctor_register_checks` hook for diagnostic checks from enabled plugins. Expose read-only `doctor-list-checks` and `doctor-run-checks` MCP abilities with results scoped to the token owner's Cacti permissions.

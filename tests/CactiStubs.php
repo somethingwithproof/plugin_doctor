@@ -71,6 +71,11 @@ if (!function_exists('db_fetch_cell')) {
 
 if (!function_exists('db_fetch_cell_prepared')) {
 	function db_fetch_cell_prepared($sql, $params = [], $col_name = '', $log = true) {
+		if (isset($GLOBALS['doctor_test_install']) && strpos($sql, 'FROM plugin_config ') !== false) {
+			$stmt = $GLOBALS['doctor_test_install']->prepare($sql);
+			$stmt->execute($params);
+			return $stmt->fetchColumn();
+		}
 		if ($sql === 'SELECT id FROM plugin_realms WHERE plugin = ? AND file = ?') {
 			return isset($GLOBALS['doctor_test_realms'][$params[1]]) ? $GLOBALS['doctor_test_realms'][$params[1]] : false;
 		}
@@ -94,6 +99,9 @@ if (!function_exists('db_fetch_cell_prepared')) {
 if (!function_exists('db_execute_prepared')) {
 	function db_execute_prepared($sql, $params = [], $log = true) {
 		$GLOBALS['doctor_test_database'][] = ['sql' => $sql, 'params' => $params];
+		if (isset($GLOBALS['doctor_test_install']) && strpos($sql, 'UPDATE plugin_config ') === 0) {
+			return $GLOBALS['doctor_test_install']->prepare($sql)->execute($params);
+		}
 		if (isset($GLOBALS['doctor_test_pdo']) && strpos($sql, 'plugin_doctor_') !== false) {
 			if (!empty($GLOBALS['doctor_test_audit_fail']) && strpos($sql, 'INSERT INTO plugin_doctor_audit') === 0) {
 				return false;
@@ -121,6 +129,11 @@ if (!function_exists('db_fetch_assoc')) {
 
 if (!function_exists('db_fetch_assoc_prepared')) {
 	function db_fetch_assoc_prepared($sql, $params = [], $log = true, $db_conn = false) {
+		if (isset($GLOBALS['doctor_test_install']) && strpos($sql, 'FROM plugin_hooks ') !== false) {
+			$stmt = $GLOBALS['doctor_test_install']->prepare($sql);
+			$stmt->execute($params);
+			return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		}
 		$GLOBALS['doctor_test_queries'][] = $sql;
 		if (isset($GLOBALS['doctor_test_plugin_hooks']) && strpos($sql, 'FROM plugin_hooks WHERE hook = ?') !== false) {
 			$hook = isset($params[0]) ? (string) $params[0] : '';
@@ -202,7 +215,15 @@ function is_realm_allowed($realm, $check_user = false) {
 if (!function_exists('api_plugin_register_hook')) {
 	function api_plugin_register_hook($plugin, $hook, $function, $file, $enable = false) {
 		$GLOBALS['doctor_test_hook_registrations'][] = [$plugin, $hook, $function, $file, (bool) $enable];
+		if (isset($GLOBALS['doctor_test_install']) && (!isset($GLOBALS['doctor_test_skip_hook']) || $hook !== $GLOBALS['doctor_test_skip_hook'])) {
+			$GLOBALS['doctor_test_install']->prepare('INSERT OR REPLACE INTO plugin_hooks (name, hook, `function`, file, status) VALUES (?, ?, ?, ?, ?)')
+				->execute([$plugin, $hook, $function, $file, (int) $enable]);
+		}
 	}
+}
+
+function api_plugin_replicate_config() {
+	$GLOBALS['doctor_test_version_replications']++;
 }
 
 if (!function_exists('api_plugin_is_enabled')) {
@@ -231,7 +252,7 @@ function db_execute($sql, $log = true, $db_conn = false) {
 		return false;
 	}
 	if (strpos($sql, 'CREATE TABLE IF NOT EXISTS plugin_doctor_') === 0) {
-		return true;
+		return empty($GLOBALS['doctor_test_workflow_failure']);
 	}
 	return $GLOBALS['doctor_test_pdo']->exec($sql === 'START TRANSACTION' ? 'BEGIN' : $sql) !== false;
 }

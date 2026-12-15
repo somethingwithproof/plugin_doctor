@@ -22,7 +22,7 @@
  * re-registration on existing installs without bumping the release tag early.
  */
 if (!defined('DOCTOR_HOOKS_SCHEMA_VERSION')) {
-	define('DOCTOR_HOOKS_SCHEMA_VERSION', '2');
+	define('DOCTOR_HOOKS_SCHEMA_VERSION', '3');
 }
 
 /**
@@ -62,17 +62,38 @@ function doctor_setup_realms() {
  * setup.
  *
  * @param bool $enable
- * @return void
+ * @return bool Whether the requested enabled hooks were persisted.
  */
 function doctor_setup_hooks($enable = false) {
-	api_plugin_register_hook('doctor', 'config_arrays', 'doctor_config_arrays', 'setup.php', $enable);
-	api_plugin_register_hook('doctor', 'config_settings', 'doctor_config_settings', 'setup.php', $enable);
-	api_plugin_register_hook('doctor', 'draw_navigation_text', 'doctor_draw_navigation_text', 'setup.php', $enable);
-	api_plugin_register_hook('doctor', 'is_console_page', 'doctor_is_console_page', 'setup.php', $enable);
-	api_plugin_register_hook('doctor', 'poller_bottom', 'doctor_poller_bottom', 'doctor_functions.php', $enable);
-	api_plugin_register_hook('doctor', 'abilities_register', 'doctor_abilities_register', 'doctor_abilities.php', $enable);
-	api_plugin_register_hook('doctor', 'casc_register_providers', 'doctor_casc_register_providers', 'setup.php', $enable);
-	api_plugin_register_hook('doctor', 'api_register_resources', 'doctor_api_register_resources', 'setup.php', $enable);
+	$hooks = [
+		'config_arrays'            => ['doctor_config_arrays', 'setup.php'],
+		'config_settings'          => ['doctor_config_settings', 'setup.php'],
+		'draw_navigation_text'     => ['doctor_draw_navigation_text', 'setup.php'],
+		'is_console_page'          => ['doctor_is_console_page', 'setup.php'],
+		'poller_bottom'            => ['doctor_poller_bottom', 'doctor_functions.php'],
+		'abilities_register'       => ['doctor_abilities_register', 'doctor_abilities.php'],
+		'casc_register_providers'  => ['doctor_casc_register_providers', 'setup.php'],
+		'api_register_resources'   => ['doctor_api_register_resources', 'setup.php']
+	];
+	foreach ($hooks as $name => $target) {
+		api_plugin_register_hook('doctor', $name, $target[0], $target[1], $enable);
+	}
+	if (!$enable) {
+		return true;
+	}
+
+	// Registration has no return value. Check the stored callbacks before marking an upgrade complete.
+	$rows = db_fetch_assoc_prepared('SELECT hook, `function`, file FROM plugin_hooks WHERE name = ? AND status = 1', ['doctor']);
+	if (!is_array($rows)) {
+		return false;
+	}
+	foreach ($rows as $row) {
+		$name = $row['hook'];
+		if (isset($hooks[$name]) && $hooks[$name] === [$row['function'], $row['file']]) {
+			unset($hooks[$name]);
+		}
+	}
+	return $hooks === [];
 }
 
 /**
@@ -121,6 +142,63 @@ function plugin_doctor_version() {
 }
 
 /**
+ * Record the installed version only after the primary has completed setup.
+ * Older releases recorded the hook revision but left plugin_config unchanged.
+ *
+ * @return void
+ */
+function doctor_sync_installation() {
+	global $config;
+
+	if (isset($config['poller_id']) && $config['poller_id'] > 1) {
+		return;
+	}
+
+	$info = plugin_doctor_version();
+	if (empty($info['version'])) {
+		return;
+	}
+	$version = $info['version'];
+	$revision = $version . ':' . DOCTOR_HOOKS_SCHEMA_VERSION;
+	$hooksReady = read_config_option('doctor_hooks_version') === $revision;
+	$accessReady = read_config_option('doctor_access_version') === '1';
+	$workflowsReady = read_config_option('doctor_workflows_version') === '1';
+	if ($hooksReady && $accessReady && $workflowsReady) {
+		return;
+	}
+
+	// Cacti can still call config_arrays while Doctor is disabled.
+	$sql = 'SELECT version FROM plugin_config WHERE directory = ? AND status = 1';
+	$installed = db_fetch_cell_prepared($sql, ['doctor']);
+	if (!is_string($installed)) {
+		return;
+	}
+	if (!$accessReady) {
+		if (!doctor_setup_realms()) {
+			return;
+		}
+		set_config_option('doctor_access_version', '1');
+	}
+	if (!$workflowsReady) {
+		if (!doctor_setup_workflows()) {
+			return;
+		}
+		set_config_option('doctor_workflows_version', '1');
+	}
+	if (!$hooksReady && !doctor_setup_hooks(true)) {
+		return;
+	}
+	if ($installed !== $version) {
+		if (!db_execute_prepared('UPDATE plugin_config SET version = ? WHERE directory = ? AND version = ? AND status = 1', [$version, 'doctor', $installed])
+			|| db_fetch_cell_prepared($sql, ['doctor']) !== $version) {
+			return;
+		}
+		api_plugin_replicate_config();
+	}
+	set_config_option('doctor_hooks_version', $revision);
+}
+
+/**
  * Synchronize hooks/realms/workflows on upgrades and register Doctor navigation.
  *
  * @return void
@@ -128,24 +206,10 @@ function plugin_doctor_version() {
 function doctor_config_arrays() {
 	global $menu;
 
-	// Installs enabled before a version or hook revision that added hooks still need them registered.
-	$info         = plugin_doctor_version();
-	$version      = isset($info['version']) ? $info['version'] : '';
-	$hooksVersion = $version !== '' ? $version . ':' . DOCTOR_HOOKS_SCHEMA_VERSION : '';
-
-	if ($hooksVersion !== '' && read_config_option('doctor_hooks_version') !== $hooksVersion) {
-		doctor_setup_hooks(true);
-		set_config_option('doctor_hooks_version', $hooksVersion);
-	}
-
 	require_once __DIR__ . '/doctor_access.php';
-	if (read_config_option('doctor_access_version') !== '1' && doctor_setup_realms()) {
-		set_config_option('doctor_access_version', '1');
-	}
 	require_once __DIR__ . '/doctor_workflows.php';
-	if (read_config_option('doctor_workflows_version') !== '1' && doctor_setup_workflows()) {
-		set_config_option('doctor_workflows_version', '1');
-	}
+	doctor_sync_installation();
+
 	$level = doctor_access_level();
 	$pages = [1 => 'doctor_view.php', 2 => 'doctor_operator.php', 3 => 'doctor.php'];
 	if (isset($pages[$level])) {

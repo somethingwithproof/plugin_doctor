@@ -322,6 +322,25 @@ jobs:
           test "$ENABLED" -eq 1
           test "$DISABLED_HOOKS" -eq 0
 
+      - name: Verify an enabled upgrade retains grants and refreshes the installed version
+        working-directory: cacti
+        run: |
+          # Recreate the five-hook registration from 0.6.1 in the disposable CI database.
+          doctor_sql() { mysql -N -h127.0.0.1 -ucactiuser cacti -e "$1"; }
+          grants="SELECT p.file, p.id, r.user_id FROM plugin_realms AS p LEFT JOIN user_auth_realm AS r ON r.realm_id = p.id + 100 WHERE p.plugin = 'doctor' ORDER BY p.file, r.user_id"
+          before="$(doctor_sql "$grants")"
+          test "$(doctor_sql "SELECT COUNT(*) FROM plugin_realms AS p INNER JOIN user_auth_realm AS r ON r.realm_id = p.id + 100 WHERE p.plugin = 'doctor' AND r.user_id > 0")" -gt 0
+          doctor_sql "UPDATE plugin_config SET version='0.6.1' WHERE directory='doctor';
+            DELETE FROM plugin_hooks WHERE name='doctor' AND hook IN ('abilities_register', 'casc_register_providers', 'api_register_resources');
+            REPLACE INTO settings (name, value) VALUES ('doctor_hooks_version', '0.6.1');"
+          test "$(doctor_sql "SELECT COUNT(*) FROM plugin_hooks WHERE name='doctor' AND status=1")" -eq 5
+          php -r 'include "./include/cli_check.php";'
+          expected="$(php -r 'echo parse_ini_file("plugins/doctor/INFO", true)["info"]["version"];')"
+          test -n "$expected"
+          test "$(doctor_sql "SELECT version FROM plugin_config WHERE directory='doctor' AND status=1")" = "$expected"
+          test "$(doctor_sql "SELECT COUNT(*) FROM plugin_hooks WHERE name='doctor' AND status=1")" -eq 8
+          test "$(doctor_sql "$grants")" = "$before"
+
       - name: Verify Cacti loads Doctor's translations
         run: |
           php plugins/doctor/tests/ci/AssertTranslations.php en-US
