@@ -190,6 +190,16 @@ function doctor_run_web_checks() {
 	$run = doctor_process([$php, doctor_base_path() . '/plugins/doctor/cli/doctor.php', '--json'], 120);
 	$report = json_decode($run['stdout'], true);
 	if ($run['error'] !== '' || !in_array($run['code'], [0, 1], true) || !isset($report['checks']) || !is_array($report['checks']) || count($report['checks']) > 128) {
+		// Only the supervisor's own errors are safe to log. CLI output can include private findings.
+		if ($run['error'] !== '') {
+			$reason = $run['error'];
+		} elseif (!in_array($run['code'], [0, 1], true)) {
+			$reason = 'The CLI exited with status ' . $run['code'] . '.';
+		} else {
+			$reason = 'The CLI returned an invalid report.';
+		}
+		cacti_log('Doctor web checks failed: ' . $reason, false, 'DOCTOR');
+
 		return ['error' => __('Doctor checks failed or exceeded their time limit. Review the Doctor log.', 'doctor')];
 	}
 	return ['results' => doctor_web_results($report['checks']), 'time' => time(), 'user' => (int) $_SESSION['sess_user_id']];
