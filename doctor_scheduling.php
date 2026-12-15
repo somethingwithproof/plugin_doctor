@@ -532,7 +532,7 @@ function doctor_poller_bottom() {
 	if ($refusal !== '') {
 		cacti_log('Doctor scheduled checks skipped: ' . $refusal, false, 'DOCTOR');
 		// Without a launch time the refusal would be logged every poller cycle.
-		set_config_option('doctor_last_launch', (string) $now);
+		set_config_option($checksDue ? 'doctor_last_launch' : 'doctor_last_alert_launch', (string) $now);
 		return;
 	}
 	if ($checksDue) {

@@ -1220,6 +1220,28 @@ test('an alert retry launch does not move or fail the check schedule', function 
 		->and($GLOBALS['doctor_test_spawned'][0])->toContain('--alerts-only');
 });
 
+test('a refused alert-only retry throttles logging without moving the check schedule', function () {
+	$now = time();
+	$GLOBALS['doctor_test_spawned'] = [];
+	$GLOBALS['doctor_test_log'] = [];
+	$GLOBALS['doctor_test_settings'] = [
+		'doctor_schedule_enabled' => 'on', 'doctor_schedule_interval' => '60', 'poller_interval' => '300',
+		'path_php_binary' => '/tmp/payload', 'doctor_alert_emails' => 'ops@example.com',
+		'doctor_last_started' => (string) ($now - 600), 'doctor_last_completed' => (string) ($now - 580),
+		'doctor_last_launch' => (string) ($now - 600),
+		'doctor_alert_pending' => json_encode(['events' => ['poller.freshness' => ['pass', 'fail', $now - 600]], 'attempts' => 1, 'next' => $now - 1]),
+	];
+
+	doctor_poller_bottom();
+	doctor_poller_bottom();
+
+	expect($GLOBALS['doctor_test_spawned'])->toBe([])
+		->and(array_filter($GLOBALS['doctor_test_log'], function ($line) { return strpos($line, 'scheduled checks skipped') !== false; }))->toHaveCount(1)
+		->and($GLOBALS['doctor_test_settings']['doctor_last_launch'])->toBe((string) ($now - 600))
+		->and((int) $GLOBALS['doctor_test_settings']['doctor_last_alert_launch'])->toBeGreaterThanOrEqual($now)
+		->and(isset($GLOBALS['doctor_test_settings']['doctor_schedule_failures']))->toBeFalse();
+});
+
 test('the cadence ignores the completion-time doctor_last_run once launches are recorded', function () {
 	global $config;
 
