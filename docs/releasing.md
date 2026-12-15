@@ -2,7 +2,8 @@
 
 Doctor uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 `INFO` is the version source of truth. Tags are `vMAJOR.MINOR.PATCH`, optionally
-followed by a prerelease identifier such as `-rc.1`. Before 1.0, breaking changes
+followed by a prerelease identifier such as `-rc.1` and build metadata such
+as `+build.1`. Before 1.0, breaking changes
 increment the minor version; compatible fixes increment the patch version.
 After 1.0, incompatible changes increment major, compatible features increment
 minor, and compatible fixes increment patch.
@@ -16,8 +17,8 @@ changelog. Never move an existing release tag or replace published assets.
 
 Before 1.0, verify the two reported diagnostic failures on supported Cacti
 versions. For [#59](https://github.com/somethingwithproof/plugin_doctor/issues/59),
-an operator should see why the PHP CLI could not start and find the same reason
-in the Doctor log. For [#60](https://github.com/somethingwithproof/plugin_doctor/issues/60),
+verify that an operator sees the reason when Doctor refuses the configured
+PHP binary and that the same reason appears in the Cacti log. For [#60](https://github.com/somethingwithproof/plugin_doctor/issues/60),
 run checks as a Doctor Operator with limited device access and select
 **Polling is slow**. Confirm that the device report lists only permitted
 devices, with undated outages last and no query errors.
@@ -33,7 +34,10 @@ For a first check, run `php plugins/doctor/cli/doctor.php --json` from the
 Cacti root as the poller account. Look for a `checks` array in the report.
 If the CLI works but a web run fails to start, check **Settings > Paths**
 and confirm the web server account can execute the configured PHP file.
-Check the Cacti log for the corresponding `DOCTOR` entry.
+When Doctor refuses that binary, look for the reason under `DOCTOR` in
+the Cacti log. The web server and CLI can use different PHP
+configurations. Check the web runtime for disabled functions such as
+`proc_open` and `proc_terminate`.
 
 ## Prepare and publish
 
@@ -42,15 +46,8 @@ Check the Cacti log for the corresponding `DOCTOR` entry.
 2. Run `composer test`, `python3 -m unittest discover -s tests -p 'test_release.py' -v`,
    and the repository CI matrix. Resolve review findings and merge only when
    the current revision passes the required checks.
-3. Check out the merged commit and create a signed tag, for example:
-
-   ```sh
-   git fetch origin
-   git checkout --detach origin/develop
-   git tag -s v0.5.1 -m 'Doctor 0.5.1'
-   git push origin v0.5.1
-   ```
-
+3. Check out the exact merged release commit, run the [package preview](#packages)
+   and verify both checksums. Then [sign and push the tag](#sign-and-push-the-tag).
 4. The Release workflow runs the existing syntax, unit, packaging, and Cacti
    integration jobs at the tagged revision. It publishes only after all pass.
    It validates the tag against `INFO` and the changelog, builds packages,
@@ -93,5 +90,26 @@ build toolchain. Preview assets may be attached to a draft for review; they do
 not establish CI success and must be rebuilt from the final merged tag.
 
 Rollback means restoring the previous plugin directory and, if a release changed
-stored data, following its documented database restoration procedure. Release
-0.5.1 has no schema changes.
+stored data, following its documented database restoration procedure.
+
+## Sign and push the tag
+
+Check the version in `dist/release.json` against the release PR. The commands
+below use the tag from the preview and stop if its commit differs from
+`HEAD`. Fetch existing tags first so Git refuses a duplicate locally.
+
+```sh
+git fetch origin --tags &&
+git merge-base --is-ancestor HEAD origin/develop &&
+tag=$(python3 -c '
+import json, sys
+with open("dist/release.json") as manifest:
+    release = json.load(manifest)
+if release["commit"] != sys.argv[1]:
+    sys.exit("Rebuild the preview for this commit")
+print(release["tag"])
+' "$(git rev-parse HEAD)") &&
+git tag -s "$tag" -m "Doctor ${tag#v}" &&
+git verify-tag "$tag" &&
+git push origin "refs/tags/$tag"
+```
