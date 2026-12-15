@@ -21,6 +21,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -55,6 +56,56 @@ class ReleaseTests(unittest.TestCase):
         for tag in ["1.0.0", "v01.2.3", "v1.2", "v1.2.3-01", "v1.2.3-", "v1.2.3/a"]:
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 release.version_from_tag(tag)
+
+    def test_publication_distinguishes_prereleases_from_build_metadata(self):
+        script = Path(__file__).resolve().parents[1] / "tools/publish_release.sh"
+        # Only the fixture CLI is available. No GitHub request or token is needed.
+        (self.root / "python3").symlink_to(sys.executable)
+        gh = self.root / "gh"
+        gh.write_text("""#!/bin/sh
+echo "$@" >> calls
+if [ "$2" = view ]; then
+    case "$MODE" in
+        new) exit 1 ;;
+        draft|failed-upload) echo '{"isDraft":true}' ;;
+        published) echo '{"isDraft":false}' ;;
+    esac
+elif [ "$2" = upload ] && [ "$MODE" = failed-upload ]; then
+    exit 9
+fi
+""")
+        gh.chmod(0o700)
+        (self.root / "dist").mkdir()
+        (self.root / "dist/SHA256SUMS").touch()
+        for tag, prerelease in [("v1.0.0", "false"), ("v1.0.0+build-1", "false"),
+                                ("v1.0.0-rc.1+build-1", "true")]:
+            (self.root / "CHANGELOG.md").write_text(f"## {tag[1:]} - 2026-12-15\n\n- Fixes.\n")
+            for mode, expected in [("new", ["view", "create", "edit"]),
+                                   ("draft", ["view", "upload", "edit"]),
+                                   ("failed-upload", ["view", "upload"]), ("published", ["view"])]:
+                with self.subTest(tag=tag, mode=mode):
+                    calls = self.root / "calls"
+                    calls.write_text("")
+                    result = subprocess.run(
+                        ["/bin/bash", str(script)], cwd=self.root, capture_output=True, text=True,
+                        env={"PATH": str(self.root), "MODE": mode, "RELEASE_TAG": tag,
+                             "GITHUB_SHA": "a" * 40, "GH_REPO": "example/fixture"},
+                    )
+                    if mode == "failed-upload":
+                        self.assertEqual(result.returncode, 9)
+                    elif mode == "published":
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("Refusing to replace a published release", result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                    commands = [line.split() for line in calls.read_text().splitlines()]
+                    self.assertEqual([cmd[1] for cmd in commands], expected)
+                    for cmd in commands:
+                        if cmd[1] == "create":
+                            self.assertIn("--verify-tag", cmd)
+                            self.assertIn("--draft", cmd)
+                        if cmd[1] in {"create", "edit"}:
+                            self.assertIn("--prerelease=" + prerelease, cmd)
 
     def test_version_mismatch_creates_nothing(self):
         with self.assertRaises(ValueError):
