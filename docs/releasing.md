@@ -77,7 +77,12 @@ For a local preview using Python 3.10 or newer, start at the repository root.
 Read the version from the same committed `INFO` file the builder checks.
 
 ```sh
-version=$(git show HEAD:INFO | awk '$1 == "version" {print $3}')
+version=$(git show HEAD:INFO | python3 -c '
+import configparser, sys
+info = configparser.ConfigParser(interpolation=None)
+info.read_file(sys.stdin)
+print(info["info"]["version"])
+') &&
 python3 tools/build_release.py --tag "v$version" --output dist &&
   (cd dist && shasum -a 256 -c SHA256SUMS)
 ```
