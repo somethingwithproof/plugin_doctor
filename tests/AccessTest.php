@@ -155,20 +155,20 @@ test('the bounded web runner validates a real CLI report and filters its output'
 		return json_decode(implode("\n", $output), true);
 	};
 
-	[$report, $logged] = $run();
+	list($report, $logged) = $run();
 	expect($logged)->toBe([])->and($report)->toHaveKeys(['results', 'time', 'user'])->and($report['user'])->toBe(7)
 		->and(json_encode($report))->not->toContain('hidden')->and($report['results'][0]['status'])->toBe('fail');
 
 	foreach (['invalid report' => 0, 'status 2' => 2] as $reason => $status) {
 		file_put_contents($base . '/plugins/doctor/cli/doctor.php', '<?php echo "private stdout"; fwrite(STDERR, "private stderr"); exit(' . $status . ');');
-		[$report, $logged] = $run();
+		list($report, $logged) = $run();
 		expect($report)->toHaveKey('error')
 			->and(implode(' ', $logged))->toContain('DOCTOR:', $reason)
 			->and(implode(' ', $logged))->not->toContain('private stdout', 'private stderr');
 	}
 
 	foreach (['proc_open', 'proc_terminate', 'proc_get_status', 'proc_close', 'escapeshellarg', 'stream_set_blocking'] as $disabled) {
-		[$report, $logged] = $run($disabled);
+		list($report, $logged) = $run($disabled);
 		expect($report)->toHaveKey('error')
 			->and(implode(' ', $logged))->toContain('DOCTOR:', $disabled)
 			->and(implode(' ', $logged))->not->toContain('poller');
