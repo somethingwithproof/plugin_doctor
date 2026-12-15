@@ -101,20 +101,6 @@ A diagnostic tool runs with the poller's or web server's privileges and reads pa
 - Doctor never runs configured binaries as root, and it reports when it is running as root.
 - Repairs come from a fixed allow-list. Each one needs an authenticated administrator action in the web UI or `--yes` on the CLI, and each one is written to the Cacti log.
 
-## Roadmap
-
-Before 1.0, verify the two reported diagnostic failures on supported Cacti
-versions. For [#59](https://github.com/somethingwithproof/plugin_doctor/issues/59),
-an operator should see why the PHP CLI could not start and find the same reason
-in the Doctor log. For [#60](https://github.com/somethingwithproof/plugin_doctor/issues/60),
-run checks as a Doctor Operator with limited device access and select
-**Polling is slow**. Confirm that the device report lists only permitted
-devices, with undated outages last and no query errors.
-
-The next release rehearsal should also cover an upgrade from 0.7.0 and a
-rollback in staging. Compare the JSON check IDs, monitoring exit codes and
-realm grants before and after the upgrade.
-
 ## Releases
 
 Versions follow SemVer and match the plugin's `INFO` file. See the
@@ -140,12 +126,6 @@ git clone https://github.com/somethingwithproof/plugin_doctor.git doctor
 ```
 
 Install and enable **Cacti Doctor** from **Configuration > Plugin Management**, then grant a **Doctor Viewer**, **Doctor Operator**, or **Doctor Administrator** realm through Cacti user or group permissions. Existing **Cacti Doctor** grants retain Administrator access after upgrade. The report appears under **Utilities > Cacti Doctor**.
-
-For a first check, run `php plugins/doctor/cli/doctor.php --json` from the
-Cacti root as the poller account. Look for a `checks` array in the report.
-If the CLI works but a web run fails to start, check **Settings > Paths**
-and confirm the web server account can execute the configured PHP file.
-Check the Cacti log for the corresponding `DOCTOR` entry.
 
 ## Languages
 

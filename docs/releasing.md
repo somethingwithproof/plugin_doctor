@@ -12,6 +12,29 @@ and exit codes, report check IDs and JSON fields, monitoring output, settings,
 and plugin lifecycle behavior. Document changes to these contracts in the
 changelog. Never move an existing release tag or replace published assets.
 
+## Roadmap
+
+Before 1.0, verify the two reported diagnostic failures on supported Cacti
+versions. For [#59](https://github.com/somethingwithproof/plugin_doctor/issues/59),
+an operator should see why the PHP CLI could not start and find the same reason
+in the Doctor log. For [#60](https://github.com/somethingwithproof/plugin_doctor/issues/60),
+run checks as a Doctor Operator with limited device access and select
+**Polling is slow**. Confirm that the device report lists only permitted
+devices, with undated outages last and no query errors.
+
+The next release rehearsal should also cover an upgrade from 0.7.0 and a
+rollback in staging. Compare the JSON check IDs, monitoring exit codes and
+realm grants before and after the upgrade.
+
+## First diagnosis in staging
+
+Install and enable Doctor in Cacti and grant the appropriate Doctor realm.
+For a first check, run `php plugins/doctor/cli/doctor.php --json` from the
+Cacti root as the poller account. Look for a `checks` array in the report.
+If the CLI works but a web run fails to start, check **Settings > Paths**
+and confirm the web server account can execute the configured PHP file.
+Check the Cacti log for the corresponding `DOCTOR` entry.
+
 ## Prepare and publish
 
 1. Create a release PR against `develop`. Update `INFO` and add a dated version
