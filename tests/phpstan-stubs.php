@@ -138,6 +138,9 @@ function is_realm_allowed($realm, $check_user = false) { return false; }
 /** @return bool */
 function is_function_enabled($function_name) { return false; }
 
+/** @return void */
+function api_plugin_replicate_config() {}
+
 /** @return bool */
 function api_plugin_is_enabled($plugin) { return false; }
 

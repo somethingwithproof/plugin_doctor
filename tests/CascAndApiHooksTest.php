@@ -34,6 +34,21 @@ if (!class_exists('DoctorTestCascRegistrar')) {
 	}
 }
 
+/** Set up Cacti's plugin directory and installation metadata for lifecycle tests. */
+function doctor_test_installed_plugin() {
+	$base = doctor_test_directory();
+	mkdir($base . '/plugins/doctor', 0700, true);
+	copy(dirname(__DIR__) . '/INFO', $base . '/plugins/doctor/INFO');
+	$GLOBALS['config'] = ['base_path' => $base];
+	$GLOBALS['doctor_test_install_root'] = $base;
+	$db = $GLOBALS['doctor_test_pdo'];
+	$db->exec('CREATE TABLE plugin_config (directory TEXT PRIMARY KEY, version TEXT, status INTEGER)');
+	$db->exec("INSERT INTO plugin_config VALUES ('doctor', '0.6.1', 1)");
+	$db->exec('CREATE TABLE plugin_hooks (name TEXT, hook TEXT, `function` TEXT, file TEXT, status INTEGER, PRIMARY KEY(name, hook))');
+	$GLOBALS['doctor_test_install'] = $db;
+	$GLOBALS['doctor_test_version_replications'] = 0;
+}
+
 beforeEach(function () {
 	$_SESSION = ['sess_user_id' => 7];
 	$GLOBALS['doctor_test_realms'] = [
@@ -50,7 +65,19 @@ beforeEach(function () {
 });
 
 afterEach(function () {
+	if (isset($GLOBALS['doctor_test_install_root'])) {
+		$base = $GLOBALS['doctor_test_install_root'];
+		unlink($base . '/plugins/doctor/INFO');
+		rmdir($base . '/plugins/doctor');
+		rmdir($base . '/plugins');
+		rmdir($base);
+	}
 	unset(
+		$GLOBALS['doctor_test_install_root'],
+		$GLOBALS['doctor_test_install'],
+		$GLOBALS['doctor_test_version_replications'],
+		$GLOBALS['doctor_test_skip_hook'],
+		$GLOBALS['doctor_test_workflow_failure'],
 		$GLOBALS['doctor_test_pdo'],
 		$GLOBALS['doctor_test_settings_write_fail'],
 		$GLOBALS['doctor_test_settings_persisted']
@@ -286,10 +313,7 @@ test('setup lifecycle, navigation, settings, and console page helpers behave as 
 	$menu     = [];
 	$tabs     = [];
 	$settings = [];
-	$base     = doctor_test_directory();
-	mkdir($base . '/plugins/doctor', 0700, true);
-	copy(dirname(__DIR__) . '/INFO', $base . '/plugins/doctor/INFO');
-	$GLOBALS['config'] = ['base_path' => $base];
+	doctor_test_installed_plugin();
 
 	$version = plugin_doctor_version();
 	expect($version)->toHaveKey('version');
@@ -315,3 +339,50 @@ test('setup lifecycle, navigation, settings, and console page helpers behave as 
 	$tables = $GLOBALS['doctor_test_pdo']->query("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'plugin_doctor_%'")->fetchAll(PDO::FETCH_COLUMN);
 	expect($tables)->toBe([]);
 });
+
+test('an incomplete upgrade retries without advertising the new release', function ($failure) {
+	doctor_test_installed_plugin();
+	$db = $GLOBALS['doctor_test_install'];
+	$current = plugin_doctor_version()['version'];
+	$previous = $current . ':2';
+	$GLOBALS['doctor_test_settings']['doctor_hooks_version'] = $previous;
+	if ($failure === 'hook') {
+		$GLOBALS['doctor_test_skip_hook'] = 'abilities_register';
+	} elseif ($failure === 'realm') {
+		unset($GLOBALS['doctor_test_realms']['doctor_operator.php']);
+	} elseif ($failure === 'version') {
+		$db->exec("CREATE TRIGGER refuse_update BEFORE UPDATE ON plugin_config BEGIN SELECT RAISE(IGNORE); END");
+	} elseif ($failure === 'disabled') {
+		$db->exec('UPDATE plugin_config SET status = 0');
+	} elseif ($failure === 'workflow') {
+		$GLOBALS['doctor_test_workflow_failure'] = true;
+	} elseif ($failure === 'remote') {
+		$GLOBALS['config']['poller_id'] = 2;
+	}
+
+	doctor_config_arrays();
+	expect($db->query('SELECT version FROM plugin_config')->fetchColumn())->toBe('0.6.1')
+		->and($GLOBALS['doctor_test_settings']['doctor_hooks_version'])->toBe($previous)
+		->and($GLOBALS['doctor_test_version_replications'])->toBe(0);
+
+	if (in_array($failure, ['disabled', 'remote'], true)) {
+		expect($GLOBALS['doctor_test_settings'])->toBe(['doctor_hooks_version' => $previous])
+			->and($GLOBALS['doctor_test_registrations'])->toBe([])
+			->and($GLOBALS['doctor_test_hook_registrations'])->toBe([]);
+	}
+
+	unset($GLOBALS['doctor_test_skip_hook'], $GLOBALS['doctor_test_workflow_failure']);
+	$db->exec('UPDATE plugin_config SET status = 1');
+	$GLOBALS['doctor_test_realms']['doctor_operator.php'] = 21;
+	$GLOBALS['config']['poller_id'] = 1;
+	$db->exec('DROP TRIGGER IF EXISTS refuse_update');
+	doctor_config_arrays();
+	expect($db->query('SELECT version FROM plugin_config')->fetchColumn())->toBe($current)
+		->and($GLOBALS['doctor_test_settings']['doctor_hooks_version'])->toBe($current . ':' . DOCTOR_HOOKS_SCHEMA_VERSION)
+		->and($GLOBALS['doctor_test_version_replications'])->toBe(1);
+
+	$GLOBALS['doctor_test_hook_registrations'] = [];
+	doctor_config_arrays();
+	expect($GLOBALS['doctor_test_hook_registrations'])->toBe([])
+		->and($GLOBALS['doctor_test_version_replications'])->toBe(1);
+})->with(['hook', 'realm', 'workflow', 'version', 'remote', 'disabled']);
