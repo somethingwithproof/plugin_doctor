@@ -110,6 +110,20 @@ draft for review. Check CI separately and rebuild from the final merged tag.
 Before upgrading, [rehearse the paired restore](#rehearse-an-upgrade-and-rollback)
 with the previous release and its database backup.
 
+## Recover from a failed production upgrade
+
+Pause pollers and other writers. Preserve the failed installation and
+database for recovery. Identify any writes since the pre-upgrade backup.
+Restoring the database discards those writes across Cacti, including
+changes unrelated to Doctor. If you cannot preserve or reconcile them,
+stop and work with the database administrator before restoring.
+
+Use the rehearsed recovery procedure to restore the previous
+`plugins/doctor` directory and its matching database backup together.
+Reconcile later writes, then verify that `INFO` and the installed version
+agree. Check hooks, grants and monitoring results against the pre-upgrade
+baseline before resuming normal operation.
+
 ## Sign and push the tag
 
 Stay in the same shell and repository root. Check the version in
