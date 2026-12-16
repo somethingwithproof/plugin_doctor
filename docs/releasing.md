@@ -2,7 +2,8 @@
 
 Doctor uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 `INFO` is the version source of truth. Tags are `vMAJOR.MINOR.PATCH`, optionally
-followed by a prerelease identifier such as `-rc.1`. Before 1.0, breaking changes
+followed by a prerelease identifier such as `-rc.1` and build metadata such
+as `+build.1`. Before 1.0, breaking changes
 increment the minor version; compatible fixes increment the patch version.
 After 1.0, incompatible changes increment major, compatible features increment
 minor, and compatible fixes increment patch.
@@ -12,6 +13,32 @@ and exit codes, report check IDs and JSON fields, monitoring output, settings,
 and plugin lifecycle behavior. Document changes to these contracts in the
 changelog. Never move an existing release tag or replace published assets.
 
+## Roadmap
+
+Before 1.0, verify the two reported diagnostic failures on supported Cacti
+versions. For [#59](https://github.com/somethingwithproof/plugin_doctor/issues/59),
+verify that an operator sees the reason when Doctor refuses the configured
+PHP binary and that the same reason appears in the Cacti log. For [#60](https://github.com/somethingwithproof/plugin_doctor/issues/60),
+run checks as a Doctor Operator with limited device access and select
+**Polling is slow**. Confirm that the device report lists only permitted
+devices, with undated outages last and no query errors.
+
+The next release rehearsal should also cover an upgrade from 0.7.0 and a
+rollback in staging. Compare the JSON check IDs, monitoring exit codes and
+realm grants before and after the upgrade.
+
+## First diagnosis in staging
+
+Install and enable Doctor in Cacti and grant the appropriate Doctor realm.
+For a first check, run `php plugins/doctor/cli/doctor.php --json` from the
+Cacti root as the poller account. Look for a `checks` array in the report.
+If the CLI works but a web run fails to start, check **Settings > Paths**
+and confirm the web server account can execute the configured PHP file.
+When Doctor refuses that binary, look for the reason under `DOCTOR` in
+the Cacti log. The web server and CLI can use different PHP
+configurations. Check the web runtime for disabled functions such as
+`proc_open` and `proc_terminate`.
+
 ## Prepare and publish
 
 1. Create a release PR against `develop`. Update `INFO` and add a dated version
@@ -19,15 +46,8 @@ changelog. Never move an existing release tag or replace published assets.
 2. Run `composer test`, `python3 -m unittest discover -s tests -p 'test_release.py' -v`,
    and the repository CI matrix. Resolve review findings and merge only when
    the current revision passes the required checks.
-3. Check out the merged commit and create a signed tag, for example:
-
-   ```sh
-   git fetch origin
-   git checkout --detach origin/develop
-   git tag -s v0.5.1 -m 'Doctor 0.5.1'
-   git push origin v0.5.1
-   ```
-
+3. Check out the exact merged release commit, run the [package preview](#packages)
+   and verify both checksums. Then [sign and push the tag](#sign-and-push-the-tag).
 4. The Release workflow runs the existing syntax, unit, packaging, and Cacti
    integration jobs at the tagged revision. It publishes only after all pass.
    It validates the tag against `INFO` and the changelog, builds packages,
@@ -50,19 +70,51 @@ They contain runtime files, logos, translation catalogs (`locales/po` and the co
 development dependencies, tests, workflow files, and untracked files are excluded.
 GitHub's automatically generated source archives are not the installable packages.
 
-For a local preview from the committed `HEAD`, using Python 3.10 or newer:
+For a local preview using Python 3.10 or newer, start at the repository root.
+Choose an unused output directory in `output`. The commands read the version
+from the committed `INFO` file and set `preview` only after both checksums pass.
 
 ```sh
-python3 tools/build_release.py --tag v0.5.1 --output dist
-cd dist
-shasum -a 256 -c SHA256SUMS
+unset preview
+output=dist
+version=$(git show HEAD:INFO | python3 -c '
+import configparser, sys
+info = configparser.ConfigParser(interpolation=None)
+info.read_file(sys.stdin)
+print(info["info"]["version"])
+') &&
+python3 tools/build_release.py --tag "v$version" --output "$output" &&
+  (CDPATH= cd "$output" && shasum -a 256 -c SHA256SUMS) &&
+  preview=$output
 ```
 
-Use a new output directory for each build. Uncommitted edits are deliberately
-excluded. Archive ordering and timestamps are stable for a given commit and
-build toolchain. Preview assets may be attached to a draft for review; they do
-not establish CI success and must be rebuilt from the final merged tag.
+The builder excludes uncommitted edits. Archive ordering and timestamps
+are stable for a given commit and build toolchain. You may attach previews to a
+draft for review. Check CI separately and rebuild from the final merged tag.
 
 Rollback means restoring the previous plugin directory and, if a release changed
-stored data, following its documented database restoration procedure. Release
-0.5.1 has no schema changes.
+stored data, following its documented database restoration procedure.
+
+## Sign and push the tag
+
+Stay in the same shell and repository root. Check the version in
+`$preview/release.json` against the release PR. The commands stop if the
+preview is missing or its commit differs from `HEAD`. Fetch existing tags
+first so Git refuses a duplicate locally.
+
+```sh
+test -n "${preview:-}" &&
+git fetch origin --tags &&
+git merge-base --is-ancestor HEAD origin/develop &&
+tag=$(python3 -c '
+import json, sys
+with open(sys.argv[2]) as manifest:
+    release = json.load(manifest)
+if release["commit"] != sys.argv[1]:
+    sys.exit("Rebuild the preview for this commit")
+print(release["tag"])
+' "$(git rev-parse HEAD)" "$preview/release.json") &&
+git tag -s "$tag" -m "Doctor ${tag#v}" &&
+git verify-tag "$tag" &&
+git push origin "refs/tags/$tag"
+```
