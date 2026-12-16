@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: 1aa49aaab91965845046a64b3993b062a996ab361a759f3afac79432d747510f -->
+<!-- Source: README.md; SHA256: 6e43b703e7be664538675fc19221d8a4e3de2338ea6d60947818dfa5abe74b79 -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](README.md)
@@ -22,7 +22,7 @@
 
 I-Cacti Doctor iyi-plugin ye-Cacti ehlola ukufakwa ngokudlula okukodwa futhi isebenzise ukulungiswa okuncane kuphela uma umlawuli ecela lokho.
 
-**Isimo: isathuthukiswa, ngaphambi kwe-1.0.** Ukukhishwa kwakamuva ngu-[0.7.0](https://github.com/somethingwithproof/plugin_doctor/releases/tag/v0.7.0). Bheka i-[CHANGELOG.md](../../../CHANGELOG.md) ukuze uthole imininingwane.
+**Isimo: isathuthukiswa, ngaphambi kwe-1.0.** Ukukhishwa kwakamuva ngu-[releases/latest](https://github.com/somethingwithproof/plugin_doctor/releases/latest). Bheka i-[CHANGELOG.md](../../../CHANGELOG.md) ukuze uthole imininingwane.
 
 ## Izithombe-skrini
 
