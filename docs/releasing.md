@@ -25,10 +25,12 @@ devices, with undated outages last and no query errors.
 
 ## Rehearse an upgrade and rollback
 
-Use an isolated staging copy with the previous release enabled. Record the
-installed version in `plugin_config`, the enabled hooks and realm grants,
-each JSON check’s `id` and `status`, and the monitoring exit codes. Pause
-writes and take matching backups of the Cacti database and the `plugins/doctor` directory.
+Use an isolated staging copy with the previous release enabled. Pause
+pollers and other normal writers before recording the baseline. Record
+the installed version in `plugin_config`, enabled hooks, realm grants,
+each JSON check’s `id` and `status`, and monitoring exit codes. Back up the
+Cacti database and the `plugins/doctor` directory together. Keep normal
+writers paused throughout the rehearsal.
 
 Install the candidate with Doctor enabled. Load a Cacti page on the primary
 server so the `config_arrays` hook synchronizes the installation. Check that
@@ -109,15 +111,18 @@ draft for review. Check CI separately and rebuild from the final merged tag.
 ## Prepare the production upgrade
 
 [Rehearse the paired restore](#rehearse-an-upgrade-and-rollback) in staging.
-Before changing production, record its own baseline separately. Save the
-installed version in `plugin_config`, enabled hooks, realm grants, each
-JSON check’s `id` and `status`, and monitoring exit codes. Pause pollers and
-other writers, then take matching backups of the production Cacti
-database and the existing `plugins/doctor` directory.
+In production, pause pollers and other normal writers before recording
+a separate production baseline. Save the installed version in
+`plugin_config`, enabled hooks, realm grants, each JSON check’s `id` and
+`status`, and monitoring exit codes. Take matching backups of the production
+Cacti database and the existing `plugins/doctor` directory.
 
-After upgrading, verify the installed version against `INFO` and compare
-hooks, grants and monitoring results with the production baseline.
-Investigate unexpected changes before resuming normal operation.
+Keep normal writers paused. Install the verified package with Doctor
+enabled, then load a Cacti page on the primary server so the
+`config_arrays` hook synchronizes the installation. Verify that the
+version in `plugin_config` matches `INFO`. Compare hooks, grants and
+monitoring results with the production baseline. Investigate unexpected
+changes before resuming normal operation.
 
 ## Recover from a failed production upgrade
 
