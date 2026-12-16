@@ -1295,9 +1295,13 @@ function doctor_evaluate_poller_runtime($runtime, $interval, $warnPercent = 80) 
 
 /** @return array<string,mixed> */
 function doctor_check_poller_runtime() {
-	$runtime = (float) db_fetch_cell('SELECT total_time FROM poller WHERE id = 1', '', false);
+	$runtime = db_fetch_cell('SELECT total_time FROM poller WHERE id = 1', '', false);
 
-	return doctor_evaluate_poller_runtime($runtime, doctor_poller_interval(), doctor_threshold('doctor_poller_warn_percent', 80));
+	if ($runtime === false) {
+		return doctor_result('poller.runtime', 'Poller', 'warn', __('Main poller run time', 'doctor'), __('Doctor could not read the poller data.', 'doctor'), '', 'not_assessed');
+	}
+
+	return doctor_evaluate_poller_runtime((float) $runtime, doctor_poller_interval(), doctor_threshold('doctor_poller_warn_percent', 80));
 }
 
 /**
@@ -1308,9 +1312,13 @@ function doctor_check_poller_runtime() {
  */
 function doctor_check_poller_output() {
 	$interval = doctor_poller_interval();
-	$stale    = (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM poller_output WHERE time < FROM_UNIXTIME(UNIX_TIMESTAMP() - ?)', [$interval * 2], '', false);
+	$stale    = db_fetch_cell_prepared('SELECT COUNT(*) FROM poller_output WHERE time < FROM_UNIXTIME(UNIX_TIMESTAMP() - ?)', [$interval * 2], '', false);
 
-	if ($stale > 0) {
+	if ($stale === false) {
+		return doctor_result('poller.output_backlog', 'Poller', 'warn', __('Unprocessed poller output', 'doctor'), __('Doctor could not read the poller data.', 'doctor'), '', 'not_assessed');
+	}
+
+	if ((int) $stale > 0) {
 		return doctor_result('poller.output_backlog', 'Poller', 'warn', __('Unprocessed poller output', 'doctor'), __('%d poller_output rows are older than two polling intervals and were never written to RRD files. Check the Cacti log for "Poller Output Table not Empty" and confirm max_heap_table_size is large enough.', $stale, 'doctor'));
 	}
 
@@ -1403,7 +1411,7 @@ function doctor_check_plugin_files($base = null) {
  * Boost stores the last run as a timestamp or, on some releases, a date string.
  *
  * @param bool $enabled
- * @param int $rows
+ * @param int|false $rows
  * @param int $maxRecords
  * @param int|string $lastRun
  * @param int $intervalMinutes
@@ -1418,14 +1426,18 @@ function doctor_evaluate_boost($enabled, $rows, $maxRecords, $lastRun, $interval
 	$lastRun = is_numeric($lastRun) ? (int) $lastRun : (int) strtotime((string) $lastRun);
 	$window  = max(1, (int) $intervalMinutes) * 60 * 2;
 
-	if ($lastRun <= 0) {
-		return doctor_result('poller.boost', 'Poller', 'warn', __('Boost RRD updates', 'doctor'), __('Boost is enabled but has no recorded run. This can be expected before its first flush.', 'doctor'));
-	}
-
 	$age = max(0, $now - $lastRun);
 
-	if ($age > $window) {
+	if ($lastRun > 0 && $age > $window) {
 		return doctor_result('poller.boost', 'Poller', 'fail', __('Boost RRD updates', 'doctor'), __('Boost last flushed %d seconds ago, more than twice its %d-minute interval. Graphs stop updating until it runs; check the Cacti log for BOOST errors.', $age, (int) $intervalMinutes, 'doctor'));
+	}
+
+	if ($rows === false) {
+		return doctor_result('poller.boost', 'Poller', 'warn', __('Boost RRD updates', 'doctor'), __('Doctor could not read the poller data.', 'doctor'), '', 'not_assessed');
+	}
+
+	if ($lastRun <= 0) {
+		return doctor_result('poller.boost', 'Poller', 'warn', __('Boost RRD updates', 'doctor'), __('Boost is enabled but has no recorded run. This can be expected before its first flush.', 'doctor'));
 	}
 
 	if ($maxRecords > 0 && $rows > $maxRecords) {
@@ -1438,11 +1450,11 @@ function doctor_evaluate_boost($enabled, $rows, $maxRecords, $lastRun, $interval
 /** @return array<string,mixed> */
 function doctor_check_boost() {
 	$enabled = (string) read_config_option('boost_rrd_update_enable', true) === 'on';
-	$rows    = $enabled ? (int) db_fetch_cell('SELECT COUNT(*) FROM poller_output_boost', '', false) : 0;
+	$rows    = $enabled ? db_fetch_cell('SELECT COUNT(*) FROM poller_output_boost', '', false) : 0;
 
 	return doctor_evaluate_boost(
 		$enabled,
-		$rows,
+		$rows === false ? false : (int) $rows,
 		(int) read_config_option('boost_rrd_update_max_records', true),
 		read_config_option('boost_last_run_time', true),
 		(int) read_config_option('boost_rrd_update_interval', true),
