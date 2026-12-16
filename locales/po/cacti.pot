@@ -813,6 +813,14 @@ msgstr ""
 msgid "Boost last flushed %d seconds ago with %d rows waiting."
 msgstr ""
 
+#: doctor_functions.php doctor_web.php
+msgid "Health is unknown: observations are missing or stale."
+msgstr ""
+
+#: doctor_functions.php
+msgid "RRD files"
+msgstr ""
+
 #: doctor_functions.php doctor_rrd.php
 #, php-format
 msgid "Checked a sample of %d active data sources that rotates hourly; a pass does not cover every file."
@@ -821,10 +829,6 @@ msgstr ""
 #: doctor_functions.php
 #, php-format
 msgid "%d of %d active data sources have no RRD file, for example %s. New data sources get one after their first poll; otherwise check the RRA directory and its permissions."
-msgstr ""
-
-#: doctor_functions.php
-msgid "RRD files"
 msgstr ""
 
 #: doctor_functions.php
@@ -1277,10 +1281,6 @@ msgstr ""
 
 #: doctor_web.php
 msgid "No completed diagnostic report is available."
-msgstr ""
-
-#: doctor_web.php
-msgid "Health is unknown: observations are missing or stale."
 msgstr ""
 
 #: doctor_web.php

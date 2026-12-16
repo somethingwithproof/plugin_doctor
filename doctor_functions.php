@@ -1473,7 +1473,10 @@ function doctor_check_rrd_files($rra = null, $now = null) {
 	$cap     = 5000;
 	$rra     = $rra === null ? doctor_repair_directories()['rra'] : $rra;
 	$sources = db_fetch_assoc("SELECT local_data_id, data_source_path FROM data_template_data WHERE local_data_id > 0 AND active = 'on' AND data_source_path != '' ORDER BY " . doctor_sample_order('local_data_id', $now === null ? time() : $now) . ' LIMIT ' . ($cap + 1), false);
-	$sources = is_array($sources) ? $sources : [];
+	if (!is_array($sources)) {
+		return doctor_result('filesystem.rrd_files', 'Filesystem', 'warn', __('RRD files', 'doctor'), __('Health is unknown: observations are missing or stale.', 'doctor'), '', 'not_assessed');
+	}
+
 	$limited = count($sources) > $cap;
 	$sources = array_slice($sources, 0, $cap);
 	$missing = [];
