@@ -57,19 +57,39 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 release.version_from_tag(tag)
 
-    def test_publication_distinguishes_prereleases_from_build_metadata(self):
+    def test_failed_release_lookup_stops_before_publication(self) -> None:
+        script = Path(__file__).resolve().parents[1] / "tools/publish_release.sh"
+        (self.root / "python3").symlink_to(sys.executable)
+        gh = self.root / "gh"
+        gh.write_text("""#!/bin/sh
+echo "$@" >> calls
+if [ "$1" = api ] || [ "$2" = view ]; then
+    echo '[[]]'
+    echo 'HTTP 503' >&2
+    exit 1
+fi
+""")
+        gh.chmod(0o700)
+        result = subprocess.run(
+            ["/bin/bash", str(script)], cwd=self.root,
+            capture_output=True, text=True,
+            env={"PATH": str(self.root), "RELEASE_TAG": "v0.5.1",
+                 "GITHUB_SHA": "a" * 40, "GH_REPO": "example/fixture"},
+        )
+        self.assertIn("HTTP 503", result.stderr)
+        calls = (self.root / "calls").read_text().splitlines()
+        self.assertEqual(len(calls), 1, calls)
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_publication_distinguishes_prereleases_from_build_metadata(self) -> None:
         script = Path(__file__).resolve().parents[1] / "tools/publish_release.sh"
         # Only the fixture CLI is available. No GitHub request or token is needed.
         (self.root / "python3").symlink_to(sys.executable)
         gh = self.root / "gh"
         gh.write_text("""#!/bin/sh
 echo "$@" >> calls
-if [ "$2" = view ]; then
-    case "$MODE" in
-        new) exit 1 ;;
-        draft|failed-upload) echo '{"isDraft":true}' ;;
-        published) echo '{"isDraft":false}' ;;
-    esac
+if [ "$1" = api ]; then
+    echo "$RELEASES"
 elif [ "$2" = upload ] && [ "$MODE" = failed-upload ]; then
     exit 9
 fi
@@ -80,25 +100,50 @@ fi
         for tag, prerelease in [("v1.0.0", "false"), ("v1.0.0+build-1", "false"),
                                 ("v1.0.0-rc.1+build-1", "true")]:
             (self.root / "CHANGELOG.md").write_text(f"## {tag[1:]} - 2026-12-15\n\n- Fixes.\n")
-            for mode, expected in [("new", ["view", "create", "edit"]),
-                                   ("draft", ["view", "upload", "edit"]),
-                                   ("failed-upload", ["view", "upload"]), ("published", ["view"])]:
+            for mode, expected in [("new", ["create", "edit"]),
+                                   ("draft", ["upload", "edit"]),
+                                   ("failed-upload", ["upload"]),
+                                   ("published", []),
+                                   ("duplicate", []),
+                                   ("invalid", []),
+                                   ("empty", ["create", "edit"])]:
                 with self.subTest(tag=tag, mode=mode):
+                    pages = [[{"tag_name": "v0.9.0", "draft": False}]]
+                    if mode == "empty":
+                        pages = [[]]
+                    elif mode == "invalid":
+                        pages.append([{"tag_name": None, "draft": True}])
+                    elif mode == "duplicate":
+                        pages.extend([[{"tag_name": tag, "draft": True}]] * 2)
+                    elif mode != "new":
+                        pages.append([{"tag_name": tag,
+                                       "draft": mode != "published"}])
                     calls = self.root / "calls"
                     calls.write_text("")
                     result = subprocess.run(
                         ["/bin/bash", str(script)], cwd=self.root, capture_output=True, text=True,
                         env={"PATH": str(self.root), "MODE": mode, "RELEASE_TAG": tag,
+                             "RELEASES": json.dumps(pages),
                              "GITHUB_SHA": "a" * 40, "GH_REPO": "example/fixture"},
                     )
                     if mode == "failed-upload":
                         self.assertEqual(result.returncode, 9)
+                    elif mode in {"invalid", "duplicate"}:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("Invalid release" if mode == "invalid" else "Multiple drafts", result.stderr)
                     elif mode == "published":
                         self.assertNotEqual(result.returncode, 0)
                         self.assertIn("Refusing to replace a published release", result.stderr)
                     else:
                         self.assertEqual(result.returncode, 0, result.stderr)
-                    commands = [line.split() for line in calls.read_text().splitlines()]
+                    lookup, *commands = [
+                        line.split() for line in calls.read_text().splitlines()
+                    ]
+                    self.assertEqual(lookup[0], "api")
+                    self.assertIn("repos/example/fixture/releases?per_page=100",
+                                  lookup)
+                    self.assertIn("--paginate", lookup)
+                    self.assertIn("--slurp", lookup)
                     self.assertEqual([cmd[1] for cmd in commands], expected)
                     for cmd in commands:
                         if cmd[1] == "create":

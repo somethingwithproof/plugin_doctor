@@ -30,13 +30,32 @@ section = text.split('## ' + version + ' - ', 1)[1]
 notes = section.split('\n', 1)[1].split('\n## ', 1)[0].strip()
 pathlib.Path('release-notes.txt').write_text(notes + '\n')
 PY
-if gh release view "$RELEASE_TAG" --json isDraft > release-state.json; then
-  python3 - <<'PYTHON'
-import json
+
+# A failed tag lookup cannot distinguish a missing release from an outage.
+# The release list includes drafts for the workflow's write token.
+gh api "repos/$GH_REPO/releases?per_page=100" --paginate --slurp > release-state.json
+release_state=$(python3 - <<'PYTHON'
+import json, os
 with open("release-state.json") as state:
-    if json.load(state)["isDraft"] is not True:
-        raise SystemExit("Refusing to replace a published release")
+    pages = json.load(state)
+if not isinstance(pages, list) or not pages or not all(isinstance(page, list) for page in pages):
+    raise SystemExit("Invalid release list")
+matches = []
+for page in pages:
+    for item in page:
+        if (not isinstance(item, dict) or not isinstance(item.get("tag_name"), str)
+                or not item["tag_name"] or not isinstance(item.get("draft"), bool)):
+            raise SystemExit("Invalid release record")
+        if item["tag_name"] == os.environ["RELEASE_TAG"]:
+            matches.append(item)
+if any(item["draft"] is not True for item in matches):
+    raise SystemExit("Refusing to replace a published release")
+if len(matches) > 1:
+    raise SystemExit("Multiple drafts for the release tag")
+print("draft" if matches else "new")
 PYTHON
+)
+if [[ "$release_state" == draft ]]; then
   gh release upload "$RELEASE_TAG" dist/* --clobber
 else
   gh release create "$RELEASE_TAG" dist/* --verify-tag --draft \
