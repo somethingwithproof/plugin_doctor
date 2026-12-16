@@ -23,9 +23,24 @@ run checks as a Doctor Operator with limited device access and select
 **Polling is slow**. Confirm that the device report lists only permitted
 devices, with undated outages last and no query errors.
 
-The next release rehearsal should also cover an upgrade from 0.7.0 and a
-rollback in staging. Compare the JSON check IDs, monitoring exit codes and
-realm grants before and after the upgrade.
+## Rehearse an upgrade and rollback
+
+Use an isolated staging copy with the previous release enabled. Record the
+installed version in `plugin_config`, the enabled hooks and realm grants,
+the JSON check IDs and the monitoring exit codes. Pause writes and take
+matching backups of the Cacti database and the `plugins/doctor` directory.
+
+Install the candidate with Doctor enabled. Load a Cacti page on the primary
+server so the `config_arrays` hook synchronizes the installation. Check that
+the installed version matches `INFO`. Compare the hooks, grants and
+diagnostic results with the baseline. Investigate any unexpected changes
+before publishing.
+
+Keep normal writers paused. Restore both backups together in staging and
+repeat the checks. Restoring only the 0.7.0 files after an upgrade to 0.7.1
+left the installed version at 0.7.1 in the database. A database restore
+also rolls back unrelated Cacti writes since the backup. Plan for those
+writes before a production rollback.
 
 ## First diagnosis in staging
 
@@ -92,8 +107,8 @@ The builder excludes uncommitted edits. Archive ordering and timestamps
 are stable for a given commit and build toolchain. You may attach previews to a
 draft for review. Check CI separately and rebuild from the final merged tag.
 
-Rollback means restoring the previous plugin directory and, if a release changed
-stored data, following its documented database restoration procedure.
+Before upgrading, [rehearse the paired restore](#rehearse-an-upgrade-and-rollback)
+with the previous release and its database backup.
 
 ## Sign and push the tag
 

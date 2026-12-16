@@ -20,7 +20,7 @@
 
 Cacti Doctor is a Cacti plugin that diagnoses an installation in one pass and applies small repairs only when an administrator asks for them.
 
-**Status: in development, before 1.0.** The latest release is [0.7.0](https://github.com/somethingwithproof/plugin_doctor/releases/tag/v0.7.0). See [CHANGELOG.md](CHANGELOG.md) for details.
+**Status: in development, before 1.0.** Download the [latest release](https://github.com/somethingwithproof/plugin_doctor/releases/latest). See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ## Screenshots
 
