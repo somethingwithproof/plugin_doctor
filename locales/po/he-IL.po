@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "הדוגם הוא %s עם מרווח של %d שניות."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor לא הצליח לקרוא את נתוני הדוגם."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "עדכניות הדוגם הראשי"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "לא נמצאה הרצה שהושלמה של הדוגם הראשי. מצב זה עשוי להיות צפוי לפני הדגימה הראשונה."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "חותמת הזמן של הדיווח האחרון מקדימה את השעה הנוכחית ב-%d שניות."
 
 #: doctor_functions.php
 #, php-format

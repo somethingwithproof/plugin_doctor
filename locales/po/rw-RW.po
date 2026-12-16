@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Poller ni %s ifite intera y'amasegonda %d."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor ntiyashoboye gusoma amakuru ya Poller."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Ubuheruka bw'imikorere ya poller y'ibanze"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Nta gikorwa cya poller y'ibanze cyarangiye cyabonetse. Ibi bishobora kwitegwa mbere y'ikusanya rya mbere."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Igihe kiri kuri raporo iheruka kiri imbere y'igihe cya none ho amasegonda %d."
 
 #: doctor_functions.php
 #, php-format

@@ -1167,16 +1167,24 @@ function doctor_check_poller_configuration() {
  * @return array<string,mixed>
  */
 function doctor_check_poller_freshness() {
-	$lastRun  = (int) db_fetch_cell('SELECT UNIX_TIMESTAMP(last_update) FROM poller WHERE id = 1', '', false);
-	$interval = (int) read_config_option('poller_interval', true);
-	$interval = $interval > 0 ? $interval : 300;
+	$lastRun = db_fetch_cell('SELECT UNIX_TIMESTAMP(last_update) FROM poller WHERE id = 1', '', false);
+
+	if ($lastRun === false) {
+		return doctor_result('poller.freshness', 'Poller', 'warn', __('Main poller freshness', 'doctor'), __('Doctor could not read the poller data.', 'doctor'), '', 'not_assessed');
+	}
+
+	$lastRun = (int) $lastRun;
 
 	if ($lastRun <= 0) {
 		return doctor_result('poller.freshness', 'Poller', 'warn', __('Main poller freshness', 'doctor'), __('No completed main-poller run was found. This can be expected before the first poll.', 'doctor'));
 	}
 
-	$age       = max(0, time() - $lastRun);
-	$threshold = max(900, $interval * 3);
+	$age = time() - $lastRun;
+	if ($age < 0) {
+		return doctor_result('poller.freshness', 'Poller', 'warn', __('Main poller freshness', 'doctor'), __('The last report is %d seconds in the future.', -$age, 'doctor'), '', 'not_assessed');
+	}
+
+	$threshold = max(900, doctor_poller_interval() * 3);
 	$status    = $age <= $threshold ? 'pass' : 'fail';
 	$detail    = __('Last completed run was %d seconds ago; failure threshold is %d seconds.', $age, $threshold, 'doctor');
 
@@ -1324,19 +1332,28 @@ function doctor_evaluate_remote_pollers($pollers, $interval, $now) {
 
 	$threshold = max(900, $interval * 3);
 	$stale     = [];
+	$future    = [];
 
 	foreach ($pollers as $poller) {
 		$lastUpdate = (int) $poller['last_update'];
 
 		if ($lastUpdate <= 0) {
 			$stale[] = __('%s (ID %s) has never reported', $poller['name'], $poller['id'], 'doctor');
+		} elseif ($lastUpdate > $now) {
+			$future[] = $poller['name'] . ' (#' . $poller['id'] . ') ' . __('The last report is %d seconds in the future.', $lastUpdate - $now, 'doctor');
 		} elseif ($now - $lastUpdate > $threshold) {
 			$stale[] = __('%s (ID %s) last reported %d seconds ago', $poller['name'], $poller['id'], $now - $lastUpdate, 'doctor');
 		}
 	}
 
 	if ($stale !== []) {
-		return doctor_result('poller.remote', 'Poller', 'fail', __('Remote pollers', 'doctor'), implode('; ', $stale) . '. ' . __('The failure threshold is %d seconds.', $threshold, 'doctor'));
+		$detail = implode('; ', $stale) . '. ' . __('The failure threshold is %d seconds.', $threshold, 'doctor');
+
+		return doctor_result('poller.remote', 'Poller', 'fail', __('Remote pollers', 'doctor'), implode(' ', array_merge([$detail], $future)));
+	}
+
+	if ($future !== []) {
+		return doctor_result('poller.remote', 'Poller', 'warn', __('Remote pollers', 'doctor'), implode(' ', $future), '', 'not_assessed');
 	}
 
 	return doctor_result('poller.remote', 'Poller', 'pass', __('Remote pollers', 'doctor'), __('%d enabled remote pollers reported within %d seconds.', cacti_sizeof($pollers), $threshold, 'doctor'));
@@ -1346,7 +1363,11 @@ function doctor_evaluate_remote_pollers($pollers, $interval, $now) {
 function doctor_check_remote_pollers() {
 	$pollers = db_fetch_assoc("SELECT id, name, UNIX_TIMESTAMP(last_update) AS last_update FROM poller WHERE id > 1 AND disabled = ''", false);
 
-	return doctor_evaluate_remote_pollers(is_array($pollers) ? $pollers : [], doctor_poller_interval(), time());
+	if (!is_array($pollers)) {
+		return doctor_result('poller.remote', 'Poller', 'warn', __('Remote pollers', 'doctor'), __('Doctor could not read the poller data.', 'doctor'), '', 'not_assessed');
+	}
+
+	return doctor_evaluate_remote_pollers($pollers, doctor_poller_interval(), time());
 }
 
 /**

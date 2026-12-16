@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Poller %s ሲሆን የ%d-ሰከንድ ክፍተት አለው።"
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor የሰብሳቢውን ውሂብ ማንበብ አልቻለም።"
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "የዋናው poller ወቅታዊነት"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "የተጠናቀቀ የዋና-poller ሩጫ አልተገኘም። ይህ ከመጀመሪያው poll በፊት የሚጠበቅ ሊሆን ይችላል።"
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "የመጨረሻው ሪፖርት ሰዓት ከአሁኑ ሰዓት በ%d ሰከንዶች ይቀድማል።"
 
 #: doctor_functions.php
 #, php-format

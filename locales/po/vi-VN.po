@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Poller là %s với khoảng thời gian %d giây."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor không thể đọc dữ liệu của Poller."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Độ mới của poller chính"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Không tìm thấy lượt chạy hoàn tất nào của poller chính. Điều này có thể bình thường trước lần thăm dò đầu tiên."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Thời gian của báo cáo gần nhất đi trước thời gian hiện tại %d giây."
 
 #: doctor_functions.php
 #, php-format

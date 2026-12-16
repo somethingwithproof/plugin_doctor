@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "ポーラーは %s で、間隔は %d 秒です。"
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor はポーラーのデータを読み取れませんでした。"
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "メインポーラーの鮮度"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "完了したメインポーラーの実行が見つかりません。最初のポーリングの前であれば想定内です。"
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "最終報告の時刻は現在時刻より %d 秒進んでいます。"
 
 #: doctor_functions.php
 #, php-format

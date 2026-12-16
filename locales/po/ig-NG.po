@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Poller bụ %s nwere oge etiti sekọnd %d."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor enweghị ike ịgụ data poller."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Ọhụrụ nke isi poller"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Ọ dịghị ọsọ isi poller e mechara achọtara. Enwere ike ịtụ anya nke a tupu polling mbụ."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Oge dị n'akụkọ ikpeazụ ji sekọnd %d buru oge ugbu a ụzọ."
 
 #: doctor_functions.php
 #, php-format

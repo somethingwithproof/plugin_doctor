@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Yoklayıcı %s ve %d saniyelik aralığa sahip."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor, Poller verilerini okuyamadı."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Ana yoklayıcı güncelliği"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Tamamlanmış bir ana yoklayıcı çalışması bulunamadı. İlk yoklamadan önce bu durum normaldir."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Son raporun zamanı şu andan %d saniye ileride."
 
 #: doctor_functions.php
 #, php-format

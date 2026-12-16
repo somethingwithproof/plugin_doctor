@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "轮询器为 %s，轮询间隔为 %d 秒。"
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor 无法读取轮询器数据。"
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "主轮询器新鲜度"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "未找到已完成的主轮询器运行记录。首次轮询之前这可能是正常的。"
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "上次报告的时间比当前时间快 %d 秒。"
 
 #: doctor_functions.php
 #, php-format

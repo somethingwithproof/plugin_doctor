@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Poller shine %s tare da tazarar daƙiƙa %d."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor bai iya karanta bayanan poller ba."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Sabuntar babban poller"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Ba a sami gudanarwar babban poller da aka kammala ba. Ana iya tsammanin hakan kafin poll na farko."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Lokacin rahoton ƙarshe ya zarce lokacin yanzu da daƙiƙa %d."
 
 #: doctor_functions.php
 #, php-format

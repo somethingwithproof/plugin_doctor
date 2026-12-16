@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Aptaujātājs ir %s ar %d sekunžu intervālu."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor nevarēja nolasīt aptaujātāja datus."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Galvenā aptaujātāja aktualitāte"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Netika atrasta neviena pabeigta galvenā aptaujātāja izpilde. Tas var būt gaidāms pirms pirmās aptaujas."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Pēdējā ziņojuma laiks ir par %d s vēlāks nekā pašreizējais laiks."
 
 #: doctor_functions.php
 #, php-format
