@@ -487,6 +487,24 @@ test('the poller runtime comes from the last completed main-poller run', functio
 		->and($result['detail'])->toContain('75.2');
 });
 
+test('unreadable poller measurements warn instead of reporting zero', function () {
+	$GLOBALS['doctor_test_settings'] = ['poller_interval' => '300'];
+	$GLOBALS['doctor_test_cells']    = [
+		'SELECT total_time FROM poller WHERE id = 1' => false,
+		'SELECT COUNT(*) FROM poller_output WHERE time < FROM_UNIXTIME(UNIX_TIMESTAMP() - ?)' => false
+	];
+
+	foreach ([doctor_check_poller_runtime(), doctor_check_poller_output()] as $result) {
+		expect($result['status'])->toBe('warn')
+			->and($result['assessment'])->toBe('not_assessed')
+			->and(doctor_format_nagios([$result])['code'])->toBe(1);
+	}
+
+	$GLOBALS['doctor_test_cells'] = array_fill_keys(array_keys($GLOBALS['doctor_test_cells']), '0');
+
+	expect(doctor_format_nagios([doctor_check_poller_runtime(), doctor_check_poller_output()])['code'])->toBe(0);
+});
+
 test('poller output older than two intervals warns', function () {
 	$GLOBALS['doctor_test_settings'] = ['poller_interval' => '300'];
 	$GLOBALS['doctor_test_cells']    = ['SELECT COUNT(*) FROM poller_output WHERE time < FROM_UNIXTIME(UNIX_TIMESTAMP() - ?)' => '42'];
@@ -609,6 +627,34 @@ test('Boost accepts the date string Cacti may store as the last run time', funct
 
 test('disabled Boost passes', function () {
 	expect(doctor_evaluate_boost(false, 999999, 1, 0, 60, time())['status'])->toBe('pass');
+});
+
+test('an unreadable Boost queue cannot pass or mask a late flush', function () {
+	$GLOBALS['doctor_test_settings'] = [
+		'boost_rrd_update_enable'   => 'on',
+		'boost_rrd_update_interval' => '30',
+		'boost_last_run_time'       => (string) (time() - 60)
+	];
+	$GLOBALS['doctor_test_cells'] = ['SELECT COUNT(*) FROM poller_output_boost' => false];
+
+	$result = doctor_check_boost();
+
+	expect($result['status'])->toBe('warn')
+		->and($result['assessment'])->toBe('not_assessed');
+
+	$GLOBALS['doctor_test_settings']['boost_last_run_time'] = (string) (time() - 7200);
+	expect(doctor_check_boost()['status'])->toBe('fail');
+});
+
+test('accepting a first-run warning cannot hide an unreadable Boost queue', function () {
+	$now    = time();
+	$policy = [['check_id' => 'poller.boost', 'owner' => 'Ops', 'reason' => 'First flush', 'created' => $now, 'expires' => $now + 3600]];
+	$empty  = doctor_evaluate_boost(true, 0, 1000, 0, 30, $now);
+	$failed = doctor_evaluate_boost(true, false, 1000, 0, 30, $now);
+
+	expect(doctor_format_nagios(doctor_apply_acceptances([$empty], $now, $policy))['code'])->toBe(0)
+		->and($failed['assessment'])->toBe('not_assessed')
+		->and(doctor_format_nagios(doctor_apply_acceptances([$failed], $now, $policy))['code'])->toBe(1);
 });
 
 test('the Boost check reads Cacti settings and the boost table', function () {

@@ -733,12 +733,12 @@ msgid "Little headroom remains before polls overlap."
 msgstr ""
 
 #: doctor_functions.php
-#, php-format
-msgid "%d poller_output rows are older than two polling intervals and were never written to RRD files. Check the Cacti log for \"Poller Output Table not Empty\" and confirm max_heap_table_size is large enough."
+msgid "Unprocessed poller output"
 msgstr ""
 
 #: doctor_functions.php
-msgid "Unprocessed poller output"
+#, php-format
+msgid "%d poller_output rows are older than two polling intervals and were never written to RRD files. Check the Cacti log for \"Poller Output Table not Empty\" and confirm max_heap_table_size is large enough."
 msgstr ""
 
 #: doctor_functions.php
@@ -795,12 +795,12 @@ msgid "Boost is disabled, so the poller writes RRD files directly."
 msgstr ""
 
 #: doctor_functions.php
-msgid "Boost is enabled but has no recorded run. This can be expected before its first flush."
+#, php-format
+msgid "Boost last flushed %d seconds ago, more than twice its %d-minute interval. Graphs stop updating until it runs; check the Cacti log for BOOST errors."
 msgstr ""
 
 #: doctor_functions.php
-#, php-format
-msgid "Boost last flushed %d seconds ago, more than twice its %d-minute interval. Graphs stop updating until it runs; check the Cacti log for BOOST errors."
+msgid "Boost is enabled but has no recorded run. This can be expected before its first flush."
 msgstr ""
 
 #: doctor_functions.php
