@@ -185,7 +185,7 @@ test('retained warning metadata must refer to a pending warning', function ($met
 
 	expect(function () {
 		doctor_alert_pending();
-	})->toThrow(RuntimeException::class);
+	})->toThrow('RuntimeException');
 })->with([[null], [['a' => false]], [['b' => true]], [['missing' => true]]]);
 
 test('summarizing a large queue drops the corresponding warning metadata', function () {
