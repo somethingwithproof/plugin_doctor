@@ -27,8 +27,8 @@ devices, with undated outages last and no query errors.
 
 Use an isolated staging copy with the previous release enabled. Record the
 installed version in `plugin_config`, the enabled hooks and realm grants,
-the JSON check IDs and the monitoring exit codes. Pause writes and take
-matching backups of the Cacti database and the `plugins/doctor` directory.
+each JSON check’s `id` and `status`, and the monitoring exit codes. Pause
+writes and take matching backups of the Cacti database and the `plugins/doctor` directory.
 
 Install the candidate with Doctor enabled. Load a Cacti page on the primary
 server so the `config_arrays` hook synchronizes the installation. Check that
@@ -69,8 +69,7 @@ configurations. Check the web runtime for disabled functions such as
    uploads them into a draft, and publishes that draft after upload succeeds.
    Tags containing prerelease identifiers produce GitHub prereleases.
 5. Verify the published assets and download checksums. Install the package in
-   staging before upgrading production. Back up the Cacti database and existing
-   `plugins/doctor` directory before an upgrade.
+   staging, then [prepare the production upgrade](#prepare-the-production-upgrade).
 
 A failed upload leaves a draft that a workflow rerun can complete. A published
 release is never overwritten. Account billing or other service failures are
@@ -107,8 +106,18 @@ The builder excludes uncommitted edits. Archive ordering and timestamps
 are stable for a given commit and build toolchain. You may attach previews to a
 draft for review. Check CI separately and rebuild from the final merged tag.
 
-Before upgrading, [rehearse the paired restore](#rehearse-an-upgrade-and-rollback)
-with the previous release and its database backup.
+## Prepare the production upgrade
+
+[Rehearse the paired restore](#rehearse-an-upgrade-and-rollback) in staging.
+Before changing production, record its own baseline separately. Save the
+installed version in `plugin_config`, enabled hooks, realm grants, each
+JSON check’s `id` and `status`, and monitoring exit codes. Pause pollers and
+other writers, then take matching backups of the production Cacti
+database and the existing `plugins/doctor` directory.
+
+After upgrading, verify the installed version against `INFO` and compare
+hooks, grants and monitoring results with the production baseline.
+Investigate unexpected changes before resuming normal operation.
 
 ## Recover from a failed production upgrade
 
@@ -121,7 +130,7 @@ stop and work with the database administrator before restoring.
 Use the rehearsed recovery procedure to restore the previous
 `plugins/doctor` directory and its matching database backup together.
 Reconcile later writes, then verify that `INFO` and the installed version
-agree. Check hooks, grants and monitoring results against the pre-upgrade
+agree. Check hooks, grants and monitoring results against the production
 baseline before resuming normal operation.
 
 ## Sign and push the tag
