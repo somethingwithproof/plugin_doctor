@@ -30,19 +30,40 @@ pollers and other normal writers before recording the baseline. Record
 the installed version in `plugin_config`, enabled hooks, realm grants,
 each JSON check’s `id` and `status`, and monitoring exit codes. Back up the
 Cacti database and the `plugins/doctor` directory together. Keep normal
-writers paused throughout the rehearsal.
+writers paused through the paired restore and baseline comparison.
 
 Install the candidate with Doctor enabled. Load a Cacti page on the primary
 server so the `config_arrays` hook synchronizes the installation. Check that
 the installed version matches `INFO`. Compare the hooks, grants and
-diagnostic results with the baseline. Investigate any unexpected changes
-before publishing.
+diagnostic results with the baseline. Account for [the polling
+pause](#check-freshness-after-a-pause) and investigate any other changes
+before continuing.
 
 Keep normal writers paused. Restore both backups together in staging and
 repeat the checks. Restoring only the 0.7.0 files after an upgrade to 0.7.1
 left the installed version at 0.7.1 in the database. A database restore
 also rolls back unrelated Cacti writes since the backup. Plan for those
-writes before a production rollback.
+writes before a production rollback. After comparing the restored state,
+resume staging polling and [verify freshness](#check-freshness-after-a-pause)
+before finishing the rehearsal.
+
+### Check freshness after a pause
+
+Record when polling stopped. During an upgrade or restore, compare
+`poller.freshness` with the last completed main poll in `poller.last_update`
+for ID 1. Doctor reports a failure when that run is older than three
+polling intervals or 15 minutes, whichever is longer. A planned pause
+can therefore change a passing result and the monitoring exit code.
+Remote pollers and deferred RRD writes can also fall behind.
+
+Check the reported times against the pause. Investigate failures that
+predate it and any other unexpected changes before resuming operation.
+After resuming polling, verify that the main poll completes and its
+timestamp advances. Repeat `php plugins/doctor/cli/doctor.php --json`
+and the same monitoring commands used for the baseline. Confirm that
+`poller.freshness` passes. Recheck affected remote pollers and RRD files
+after their next scheduled collection or write. Investigate missed
+updates or persistent differences before declaring recovery.
 
 ## First diagnosis in staging
 
@@ -121,8 +142,9 @@ Keep normal writers paused. Install the verified package with Doctor
 enabled, then load a Cacti page on the primary server so the
 `config_arrays` hook synchronizes the installation. Verify that the
 version in `plugin_config` matches `INFO`. Compare hooks, grants and
-monitoring results with the production baseline. Investigate unexpected
-changes before resuming normal operation.
+monitoring results with the production baseline. Follow the
+[freshness checks](#check-freshness-after-a-pause) before and after
+resuming production polling.
 
 ## Recover from a failed production upgrade
 
@@ -136,7 +158,8 @@ Use the rehearsed recovery procedure to restore the previous
 `plugins/doctor` directory and its matching database backup together.
 Reconcile later writes, then verify that `INFO` and the installed version
 agree. Check hooks, grants and monitoring results against the production
-baseline before resuming normal operation.
+baseline. Repeat the [freshness checks](#check-freshness-after-a-pause)
+around the restart.
 
 ## Sign and push the tag
 
