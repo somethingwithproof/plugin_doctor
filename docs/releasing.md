@@ -67,6 +67,12 @@ monitoring exit code. A missing or zero timestamp produces a warning, as
 can happen before the first completed poll. Remote pollers and deferred
 RRD writes can also fall behind.
 
+If Doctor cannot read the poller data or the last report is ahead of
+the PHP clock, it warns and marks freshness as `not_assessed`. Check
+database access and compare the stored timestamp with the PHP clock.
+A stale remote still fails `poller.remote` even if another remote has a
+future timestamp. The details identify both pollers.
+
 If you pause again for recovery, save the new pause time, interval, query
 result and current check statuses before restoring. Investigate failures
 that predate either pause using the records from that time.

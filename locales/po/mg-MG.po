@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Ny poller dia %s miaraka amin'ny elanelam-potoana %d segondra."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Tsy afaka namaky ny angon'ny poller ny Doctor."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Fahavaozan'ny poller fototra"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Tsy nahitana fampandehanana poller fototra vita. Mety ho ara-dalàna izany alohan'ny fanangonana voalohany."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Mialoha ny ora ankehitriny %d segondra ny ora ao amin'ny tatitra farany."
 
 #: doctor_functions.php
 #, php-format

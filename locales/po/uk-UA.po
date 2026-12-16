@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Опитувач %s з інтервалом %d секунд."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor не вдалося прочитати дані опитувача."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Актуальність головного опитувача"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Не знайдено жодного завершеного запуску головного опитувача. Це очікувано до першого опитування."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Час останнього звіту випереджає поточний час на %d с."
 
 #: doctor_functions.php
 #, php-format

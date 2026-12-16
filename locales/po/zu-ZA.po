@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "I-poller iyi-%s enesikhawu samasekhondi angu-%d."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "I-Doctor ayikwazanga ukufunda idatha ye-poller."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Ubusha be-poller eyinhloko"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Akukho ukugijima kwe-poller eyinhloko okuqediwe okutholakele. Lokhu kungalindeleka ngaphambi koku-poll kokuqala."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Isikhathi sombiko wokugcina singaphambili kwesamanje ngemizuzwana engu-%d."
 
 #: doctor_functions.php
 #, php-format

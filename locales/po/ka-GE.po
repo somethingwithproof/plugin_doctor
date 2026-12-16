@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "პოლერია %s, %d-წამიანი ინტერვალით."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor-მა პოლერის მონაცემები ვერ წაიკითხა."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "მთავარი პოლერის აქტუალობა"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "მთავარი პოლერის დასრულებული გაშვება ვერ მოიძებნა. ეს მოსალოდნელია პირველ გამოკითხვამდე."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "ბოლო ანგარიშის დრო მიმდინარე დროს %d წამით უსწრებს."
 
 #: doctor_functions.php
 #, php-format

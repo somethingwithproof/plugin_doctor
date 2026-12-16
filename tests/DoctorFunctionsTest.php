@@ -243,6 +243,34 @@ test('a recently completed poll is fresh', function () {
 	expect(doctor_check_poller_freshness()['status'])->toBe('pass');
 });
 
+test('a future main poll warns until a current report arrives', function () {
+	$sql = 'SELECT UNIX_TIMESTAMP(last_update) FROM poller WHERE id = 1';
+	$GLOBALS['doctor_test_cells'] = [$sql => (string) (time() + 7200)];
+
+	$result = doctor_check_poller_freshness();
+	expect($result['status'])->toBe('warn')
+		->and($result['assessment'])->toBe('not_assessed')
+		->and($result['detail'])->toContain('future');
+
+	$GLOBALS['doctor_test_cells'][$sql] = (string) time();
+	expect(doctor_check_poller_freshness()['status'])->toBe('pass');
+});
+
+test('failed poller queries cannot establish freshness or an empty remote list', function () {
+	$GLOBALS['doctor_test_cells'] = ['SELECT UNIX_TIMESTAMP(last_update) FROM poller WHERE id = 1' => false];
+	$GLOBALS['doctor_test_rows'] = [
+		"SELECT id, name, UNIX_TIMESTAMP(last_update) AS last_update FROM poller WHERE id > 1 AND disabled = ''" => false
+	];
+
+	foreach ([doctor_check_poller_freshness(), doctor_check_remote_pollers()] as $result) {
+		expect($result['status'])->toBe('warn')
+			->and($result['assessment'])->toBe('not_assessed')
+			->and($result['detail'])->toContain('could not read');
+	}
+	$GLOBALS['doctor_test_rows'] = [];
+	expect(doctor_check_remote_pollers()['status'])->toBe('pass');
+});
+
 test('a poller that has never completed warns', function () {
 	$GLOBALS['doctor_test_settings'] = ['poller_interval' => '300', 'poller_lastrun_1' => (string) time()];
 	$GLOBALS['doctor_test_cells']    = ['SELECT UNIX_TIMESTAMP(last_update) FROM poller WHERE id = 1' => '0'];
@@ -490,6 +518,30 @@ test('an enabled remote poller that stopped reporting fails', function () {
 		->and($result['status'])->toBe('fail')
 		->and($result['detail'])->toContain('Branch')
 		->and($result['detail'])->not->toContain('Edge');
+});
+
+test('a future remote report warns but does not hide a stale peer', function () {
+	$pollers = [
+		['id' => '2', 'name' => 'Boundary', 'last_update' => '9100'],
+		['id' => '3', 'name' => 'Ahead', 'last_update' => '10001']
+	];
+
+	$result = doctor_evaluate_remote_pollers($pollers, 300, 10000);
+	expect($result['status'])->toBe('warn')
+		->and($result['assessment'])->toBe('not_assessed')
+		->and($result['detail'])->toContain('Ahead', 'future')
+		->and($result['detail'])->not->toContain('Boundary');
+
+	$result = doctor_evaluate_remote_pollers($pollers, 300, 10001);
+	expect($result['status'])->toBe('fail')
+		->and($result['detail'])->toContain('Boundary')
+		->and($result['detail'])->not->toContain('Ahead');
+
+	$pollers[] = ['id' => '4', 'name' => 'Late', 'last_update' => '9099'];
+	$result = doctor_evaluate_remote_pollers($pollers, 300, 10000);
+	expect($result['status'])->toBe('fail')
+		->and($result['assessment'])->toBe('assessed')
+		->and($result['detail'])->toContain('Late', 'Ahead');
 });
 
 test('no remote pollers passes', function () {

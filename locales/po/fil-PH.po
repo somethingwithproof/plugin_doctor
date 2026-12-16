@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Ang poller ay %s na may agwat na %d segundo."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Hindi mabasa ng Doctor ang data ng poller."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Pagiging bago ng pangunahing poller"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Walang nahanap na natapos na pagtakbo ng pangunahing poller. Maaaring asahan ito bago ang unang poll."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Mas maaga nang %d segundo ang kasalukuyang oras kaysa sa oras ng huling ulat."
 
 #: doctor_functions.php
 #, php-format

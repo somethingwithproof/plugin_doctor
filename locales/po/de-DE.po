@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "Der Poller ist %s mit einem Intervall von %d Sekunden."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor konnte die Daten des Pollers nicht lesen."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "Aktualität des Haupt-Pollers"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "Es wurde kein abgeschlossener Lauf des Haupt-Pollers gefunden. Das kann vor der ersten Abfrage normal sein."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "Der Zeitstempel des letzten Berichts liegt %d Sekunden in der Zukunft."
 
 #: doctor_functions.php
 #, php-format

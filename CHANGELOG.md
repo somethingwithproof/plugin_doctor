@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Warn when a main or remote poller reports a future timestamp or Doctor cannot read its data. A stale remote poller still fails the check.
+
 ## 0.7.1 - 2026-12-15
 
 - Refresh the installed Doctor version in Cacti after an enabled upgrade completes. Retry incomplete hook registration without changing existing realm grants.

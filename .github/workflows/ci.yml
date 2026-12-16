@@ -383,6 +383,17 @@ jobs:
           BASELINE_FAILURES: ${{ matrix.baseline_failures }}
           RRDTOOL_STATUS: ${{ matrix.rrdtool_status }}
         run: |
+          mysql -h127.0.0.1 -ucactiuser cacti -e "
+            UPDATE poller SET last_update=NOW() + INTERVAL 2 HOUR WHERE id=1;
+            INSERT INTO poller (id, name, disabled, last_update, last_status, last_sync)
+              VALUES (321, 'Doctor clock fixture', '', NOW() + INTERVAL 2 HOUR, NOW(), NOW());"
+          DOCTOR_EXIT=0
+          php plugins/doctor/cli/doctor.php --json > doctor-future.json || DOCTOR_EXIT=$?
+          test "$DOCTOR_EXIT" -eq "$BASELINE_EXIT"
+          php plugins/doctor/tests/ci/AssertDoctorReport.php doctor-future.json \
+            "--failures=${BASELINE_FAILURES}" poller.freshness=warn poller.remote=warn
+          mysql -h127.0.0.1 -ucactiuser cacti -e "UPDATE poller SET last_update=NOW() WHERE id=321;"
+
           SCHEMA_VERSION="$(mysql -N -h127.0.0.1 -ucactiuser cacti -e "SELECT cacti FROM version LIMIT 1;")"
           mysql -h127.0.0.1 -ucactiuser cacti -e "UPDATE settings SET value='/doctor/does-not-exist' WHERE name='path_snmpwalk'; UPDATE poller SET last_update=NOW() - INTERVAL 2 HOUR WHERE id=1; UPDATE version SET cacti='1.0.0'; INSERT INTO plugin_config (directory, name, status) VALUES ('doctor_missing', 'Missing plugin', 1);"
           set +e
@@ -406,7 +417,8 @@ jobs:
           test "$DOCTOR_EXIT" -eq "$BASELINE_EXIT"
           php plugins/doctor/tests/ci/AssertDoctorReport.php doctor-recovered.json \
             "--failures=${BASELINE_FAILURES}" "binary.rrdtool=${RRDTOOL_STATUS}" \
-            binary.snmpwalk=pass poller.freshness=pass cacti.schema_version=pass cacti.plugin_files=pass
+            binary.snmpwalk=pass poller.freshness=pass poller.remote=pass cacti.schema_version=pass cacti.plugin_files=pass
+          mysql -h127.0.0.1 -ucactiuser cacti -e "DELETE FROM poller WHERE id=321;"
         working-directory: cacti
 
       - name: Verify monitoring output, support bundle, and scheduled alerts

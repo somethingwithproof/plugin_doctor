@@ -664,12 +664,21 @@ msgid "Poller is %s with a %d-second interval."
 msgstr "పోలర్ %s, %d-సెకన్ల విరామంతో ఉంది."
 
 #: doctor_functions.php
+msgid "Doctor could not read the poller data."
+msgstr "Doctor పోలర్ డేటాను చదవలేకపోయింది."
+
+#: doctor_functions.php
 msgid "Main poller freshness"
 msgstr "ప్రధాన పోలర్ తాజాదనం"
 
 #: doctor_functions.php
 msgid "No completed main-poller run was found. This can be expected before the first poll."
 msgstr "పూర్తయిన ప్రధాన-పోలర్ రన్ ఏదీ కనుగొనబడలేదు. మొదటి పోల్‌కు ముందు ఇది ఊహించదగినది."
+
+#: doctor_functions.php
+#, php-format
+msgid "The last report is %d seconds in the future."
+msgstr "చివరి నివేదిక సమయం ప్రస్తుత సమయం కంటే %d సెకన్లు ముందుంది."
 
 #: doctor_functions.php
 #, php-format
