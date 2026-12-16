@@ -236,6 +236,7 @@ function doctor_alert_pending() {
 		return [];
 	}
 	if (!isset($pending['events'], $pending['attempts'], $pending['next']) || !is_array($pending['events']) || count($pending['events']) > 64
+		|| (array_key_exists('unassessed', $pending) && !is_array($pending['unassessed']))
 		|| (isset($pending['omitted']) && (!is_int($pending['omitted']) || $pending['omitted'] < 0))
 		|| !is_int($pending['attempts']) || $pending['attempts'] < 0 || $pending['attempts'] > 3 || !is_int($pending['next']) || $pending['next'] < 0) {
 		throw new RuntimeException(doctor_n_('Doctor alert state is invalid. Restore doctor_alert_pending from backup before retrying.'));
@@ -245,6 +246,13 @@ function doctor_alert_pending() {
 			|| !isset($event[0], $event[1], $event[2]) || !in_array($event[0], ['new', 'pass', 'info', 'warn', 'fail', 'accepted'], true)
 			|| !in_array($event[1], ['pass', 'info', 'warn', 'fail', 'accepted'], true) || !is_int($event[2])) {
 			throw new RuntimeException(doctor_n_('Doctor alert transitions are invalid; no email was sent.'));
+		}
+	}
+	if (isset($pending['unassessed'])) {
+		foreach ($pending['unassessed'] as $id => $flag) {
+			if ($flag !== true || !isset($pending['events'][$id]) || $pending['events'][$id][1] !== 'warn') {
+				throw new RuntimeException(doctor_n_('Doctor alert transitions are invalid; no email was sent.'));
+			}
 		}
 	}
 	return $pending;
@@ -279,7 +287,7 @@ function doctor_store_alert_pending($pending) {
 				$drop = $id;
 			}
 		}
-		unset($pending['events'][$drop]);
+		unset($pending['events'][$drop], $pending['unassessed'][$drop]);
 		$pending['omitted'] = doctor_alert_omitted($pending) + 1;
 		$json = json_encode($pending);
 	}
@@ -324,7 +332,7 @@ function doctor_retry_alerts($now, $retry = false) {
 	}
 	$policies = doctor_acceptances();
 	foreach ($pending['events'] as $id => $event) {
-		if ($event[1] === 'warn' && $event[0] !== 'fail') {
+		if ($event[1] === 'warn' && $event[0] !== 'fail' && !isset($pending['unassessed'][$id])) {
 			$check = doctor_apply_acceptances([doctor_result($id, '', 'warn', '', '')], $now, $policies);
 			if ($check[0]['accepted']) {
 				unset($pending['events'][$id]);
@@ -382,9 +390,12 @@ function doctor_run_scheduled($results, $now) {
 	}));
 	$tracked = doctor_apply_acceptances($tracked, $now);
 	$alertResults = $tracked;
+	$unassessed = [];
 	foreach ($alertResults as &$r) {
 		if (!empty($r['accepted'])) {
 			$r['status'] = 'accepted';
+		} elseif ($r['status'] === 'warn' && isset($r['assessment']) && $r['assessment'] !== 'assessed') {
+			$unassessed[$r['id']] = true;
 		}
 	}
 	unset($r);
@@ -395,6 +406,7 @@ function doctor_run_scheduled($results, $now) {
 		return !($change['to'] === 'accepted' && $change['from'] !== 'fail') && !($change['from'] === 'accepted' && $change['to'] === 'pass');
 	}));
 	$pending = doctor_alert_pending();
+	$storePending = false;
 	if ($changes !== [] && (trim((string) read_config_option('doctor_alert_emails', true)) !== '' || $pending !== [])) {
 		if ($pending === []) {
 			$pending = ['events' => [], 'attempts' => 0, 'next' => $now];
@@ -403,6 +415,7 @@ function doctor_run_scheduled($results, $now) {
 			$id = $change['id'];
 			$from = isset($pending['events'][$id]) ? $pending['events'][$id][0] : $change['from'];
 			$pending['events'][$id] = [$from, $change['to'], $now];
+			unset($pending['unassessed'][$id]);
 		}
 		if (count($pending['events']) > 64) {
 			throw new RuntimeException('Doctor alert queue is full; retained state was not acknowledged.');
@@ -410,6 +423,17 @@ function doctor_run_scheduled($results, $now) {
 		// New transitions renew the delivery budget, unchanged failures do not.
 		$pending['attempts'] = 0;
 		$pending['next'] = $now;
+		$storePending = true;
+	}
+	// A read can fail while a warning is awaiting retry without changing its status.
+	// Keep the original retry budget and the three-field event format.
+	foreach ($unassessed as $id => $flag) {
+		if (isset($pending['events'][$id]) && $pending['events'][$id][1] === 'warn' && !isset($pending['unassessed'][$id])) {
+			$pending['unassessed'][$id] = $flag;
+			$storePending = true;
+		}
+	}
+	if ($storePending) {
 		doctor_store_alert_pending($pending);
 	}
 	// Retain only aggregate history; never persist device details or log excerpts for viewers.

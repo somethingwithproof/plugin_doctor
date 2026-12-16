@@ -127,6 +127,82 @@ test('accepted warning transitions survive the delivery queue through failure re
 	unset($GLOBALS['doctor_schedule_lock_held']);
 });
 
+test('a warning exception cannot suppress an unreadable Boost queue during delivery or retry', function () {
+	$now = time();
+	$initial = doctor_evaluate_boost(true, 0, 1000, 0, 30, $now);
+	expect(doctor_change_acceptance([$initial], 'poller.boost', 'Ops', 'First flush', $now + 3600))->toBeTrue();
+	$now = time();
+	$GLOBALS['doctor_test_settings'] = ['doctor_alert_warnings' => 'on', 'doctor_alert_emails' => 'ops@example.test'];
+	$GLOBALS['doctor_test_mail'] = [];
+	$GLOBALS['doctor_test_mail_failure'] = 'temporary failure';
+	$GLOBALS['doctor_schedule_lock_held'] = true;
+	doctor_run_scheduled([$initial], $now);
+	$unreadable = doctor_evaluate_boost(true, false, 1000, 0, 30, $now);
+	doctor_run_scheduled([$unreadable], $now + 1);
+	doctor_retry_alerts($now + 1);
+	unset($GLOBALS['doctor_test_mail_failure']);
+	doctor_retry_alerts($now + 301);
+	unset($GLOBALS['doctor_schedule_lock_held']);
+
+	expect($GLOBALS['doctor_test_mail'])->toHaveCount(2)
+		->and($GLOBALS['doctor_test_mail'][0]['body'])->toContain('poller.boost: accepted -> warn')
+		->and($GLOBALS['doctor_test_mail'][1]['body'])->toBe($GLOBALS['doctor_test_mail'][0]['body'])
+		->and(doctor_alert_pending())->toBe([]);
+});
+
+test('a pending warning keeps its retry budget when the next read fails', function () {
+	$now = time();
+	$initial = doctor_evaluate_boost(true, 0, 1000, 0, 30, $now);
+	$GLOBALS['doctor_test_settings'] = ['doctor_state' => 'poller.boost=pass', 'doctor_alert_warnings' => 'on', 'doctor_alert_emails' => 'ops@example.test'];
+	$GLOBALS['doctor_test_mail'] = [];
+	$GLOBALS['doctor_test_mail_failure'] = 'temporary failure';
+	$GLOBALS['doctor_schedule_lock_held'] = true;
+	doctor_run_scheduled([$initial], $now);
+	doctor_retry_alerts($now);
+	unset($GLOBALS['doctor_test_mail_failure'], $GLOBALS['doctor_schedule_lock_held']);
+
+	expect(doctor_change_acceptance([$initial], 'poller.boost', 'Ops', 'First flush', $now + 3600))->toBeTrue();
+	$GLOBALS['doctor_schedule_lock_held'] = true;
+	$changes = doctor_run_scheduled([doctor_evaluate_boost(true, false, 1000, 0, 30, $now)], $now + 10);
+	doctor_retry_alerts($now + 10);
+	$pending = doctor_alert_pending();
+	doctor_retry_alerts($now + 300);
+	unset($GLOBALS['doctor_schedule_lock_held']);
+
+	expect($changes)->toBe([])
+		->and($GLOBALS['doctor_test_mail'])->toHaveCount(2)
+		->and($pending['attempts'])->toBe(1)
+		->and($pending['next'])->toBe($now + 300)
+		->and($pending['events']['poller.boost'])->toBe(['pass', 'warn', $now])
+		->and(doctor_alert_pending())->toBe([]);
+});
+
+test('retained warning metadata must refer to a pending warning', function ($metadata) {
+	$GLOBALS['doctor_test_settings']['doctor_alert_pending'] = json_encode([
+		'events' => ['a' => ['pass', 'warn', 100], 'b' => ['pass', 'fail', 100]],
+		'attempts' => 0, 'next' => 100, 'unassessed' => $metadata
+	]);
+
+	expect(function () {
+		doctor_alert_pending();
+	})->toThrow('RuntimeException');
+})->with([[null], [['a' => false]], [['b' => true]], [['missing' => true]]]);
+
+test('summarizing a large queue drops the corresponding warning metadata', function () {
+	$pending = ['events' => [], 'attempts' => 0, 'next' => 100];
+	for ($i = 0; $i < 50; $i++) {
+		$id = sprintf('database.long_check_identifier_%02d', $i);
+		$pending['events'][$id] = ['pass', 'warn', 100 + $i];
+		$pending['unassessed'][$id] = true;
+	}
+	doctor_store_alert_pending($pending);
+	$stored = doctor_alert_pending();
+
+	expect($stored['omitted'])->toBeGreaterThan(0)
+		->and(count($stored['events']) + $stored['omitted'])->toBe(50)
+		->and(array_keys($stored['unassessed']))->toBe(array_keys($stored['events']));
+});
+
 test('retry suppresses newly accepted warning notifications but retains failure recovery', function () {
 	$now = time();
 	$r = [doctor_result('database.clock', 'Database', 'warn', 'Clock', '')];

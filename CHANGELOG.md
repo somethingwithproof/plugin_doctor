@@ -4,6 +4,7 @@
 
 - Warn when a main or remote poller reports a future timestamp or Doctor cannot read its data. A stale remote poller still fails the check.
 - Warn when Doctor cannot read the main poller run time, output backlog or Boost queue size. A late Boost flush still fails the check.
+- Report an unreadable RRD inventory as an unassessed warning. Keep unassessed warnings eligible for scheduled email and retries even when an exception covers the same check.
 
 ## 0.7.1 - 2026-12-15
 

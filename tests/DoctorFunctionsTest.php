@@ -673,6 +673,19 @@ function doctor_test_rrd_files_sql() {
 	return "SELECT local_data_id, data_source_path FROM data_template_data WHERE local_data_id > 0 AND active = 'on' AND data_source_path != '' ORDER BY " . doctor_sample_order('local_data_id', 1700000000) . ' LIMIT 5001';
 }
 
+test('an unreadable RRD inventory is distinct from an empty one', function () {
+	$rra = doctor_test_directory();
+	$GLOBALS['doctor_test_rows'] = [doctor_test_rrd_files_sql() => false];
+	$result = doctor_check_rrd_files($rra, 1700000000);
+
+	expect($result['status'])->toBe('warn')
+		->and($result['assessment'])->toBe('not_assessed')
+		->and(doctor_format_nagios([$result])['code'])->toBe(1);
+
+	$GLOBALS['doctor_test_rows'] = [doctor_test_rrd_files_sql() => []];
+	expect(doctor_check_rrd_files($rra, 1700000000)['status'])->toBe('pass');
+});
+
 test('active data sources without an RRD file warn with a sample', function () {
 	$rra = doctor_test_directory();
 	touch($rra . '/present_1.rrd');
