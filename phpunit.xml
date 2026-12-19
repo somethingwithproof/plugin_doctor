@@ -12,7 +12,7 @@
          displayDetailsOnTestsThatTriggerWarnings="true">
     <testsuites>
         <testsuite name="Doctor">
-            <directory>tests</directory>
+            <directory suffix="_test.php">tests</directory>
         </testsuite>
     </testsuites>
     <source>

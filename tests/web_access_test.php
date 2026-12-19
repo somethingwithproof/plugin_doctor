@@ -20,7 +20,7 @@
 
 function doctor_web_request($grants, $action = '', $method = 'GET', $csrf = true, $extra = []) {
 	$input = array_merge(['grants' => $grants, 'action' => $action, 'method' => $method, 'csrf' => $csrf], $extra);
-	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/Fixtures/web_request.php') . ' ' . escapeshellarg(json_encode($input)), $output, $status);
+	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/fixtures/web_request.php') . ' ' . escapeshellarg(json_encode($input)), $output, $status);
 	expect($status)->toBe(0);
 	$result = json_decode(implode("\n", $output), true);
 	expect($result)->toBeArray();
