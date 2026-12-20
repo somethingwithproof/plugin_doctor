@@ -57,14 +57,14 @@ Every check has a stable ID, such as `database.timezone` or `binary.rrdtool`, so
 
 | Behavior | Implementation | Test evidence in this repository |
 |---|---|---|
-| Diagnostic checks and stable report IDs | [doctor_functions.php](doctor_functions.php) | [DoctorFunctionsTest.php](tests/DoctorFunctionsTest.php), [DatabaseHealthTest.php](tests/DatabaseHealthTest.php), [AssertDoctorReport.php](tests/ci/AssertDoctorReport.php) |
-| Plugin check hook (`doctor_register_checks`) | [doctor_plugins.php](doctor_plugins.php) | [PluginHooksTest.php](tests/PluginHooksTest.php) |
-| MCP diagnostic abilities (`abilities_register`) | [doctor_abilities.php](doctor_abilities.php) | [AbilitiesTest.php](tests/AbilitiesTest.php) |
-| Role-scoped access and redacted web reports | [doctor_access.php](doctor_access.php), [doctor_web.php](doctor_web.php) | [AccessTest.php](tests/AccessTest.php), [WebAccessTest.php](tests/WebAccessTest.php) |
-| Guided symptom investigations | [doctor_diagnosis.php](doctor_diagnosis.php) | [DiagnosisTest.php](tests/DiagnosisTest.php) |
-| RRD freshness and deferred-write handling | [doctor_rrd.php](doctor_rrd.php) | [RrdFreshnessTest.php](tests/RrdFreshnessTest.php) |
-| Repair previews, audit history, and accepted warnings | [doctor_workflows.php](doctor_workflows.php), [doctor_web.php](doctor_web.php) | [WorkflowTest.php](tests/WorkflowTest.php) |
-| Scheduled checks and alert transitions | [doctor_scheduling.php](doctor_scheduling.php) | [DoctorFunctionsTest.php](tests/DoctorFunctionsTest.php), [WorkflowTest.php](tests/WorkflowTest.php) |
+| Diagnostic checks and stable report IDs | [doctor_functions.php](doctor_functions.php) | [doctor_functions_test.php](tests/doctor_functions_test.php), [database_health_test.php](tests/database_health_test.php), [AssertDoctorReport.php](tests/ci/AssertDoctorReport.php) |
+| Plugin check hook (`doctor_register_checks`) | [doctor_plugins.php](doctor_plugins.php) | [plugin_hooks_test.php](tests/plugin_hooks_test.php) |
+| MCP diagnostic abilities (`abilities_register`) | [doctor_abilities.php](doctor_abilities.php) | [abilities_test.php](tests/abilities_test.php) |
+| Role-scoped access and redacted web reports | [doctor_access.php](doctor_access.php), [doctor_web.php](doctor_web.php) | [access_test.php](tests/access_test.php), [web_access_test.php](tests/web_access_test.php) |
+| Guided symptom investigations | [doctor_diagnosis.php](doctor_diagnosis.php) | [diagnosis_test.php](tests/diagnosis_test.php) |
+| RRD freshness and deferred-write handling | [doctor_rrd.php](doctor_rrd.php) | [rrd_freshness_test.php](tests/rrd_freshness_test.php) |
+| Repair previews, audit history, and accepted warnings | [doctor_workflows.php](doctor_workflows.php), [doctor_web.php](doctor_web.php) | [workflow_test.php](tests/workflow_test.php) |
+| Scheduled checks and alert transitions | [doctor_scheduling.php](doctor_scheduling.php) | [doctor_functions_test.php](tests/doctor_functions_test.php), [workflow_test.php](tests/workflow_test.php) |
 
 These references identify the implementation and test coverage; they do not say
 that every CI job has passed for the current revision. Check the workflow run

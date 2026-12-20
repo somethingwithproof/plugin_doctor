@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: 6e43b703e7be664538675fc19221d8a4e3de2338ea6d60947818dfa5abe74b79 -->
+<!-- Source: README.md; SHA256: c03153e26c8ffe6f9e99dfa3fb8cd914f0fa3a496a287b4553d697b6cee1df13 -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
@@ -59,14 +59,14 @@ Setiap pemeriksaan memiliki ID yang stabil, seperti `database.timezone` atau `bi
 
 | Perilaku | Implementasi | Bukti pengujian dalam repositori ini |
 |---|---|---|
-| Pemeriksaan diagnostik dan ID laporan yang stabil | [doctor_functions.php](../../../doctor_functions.php) | [DoctorFunctionsTest.php](../../../tests/DoctorFunctionsTest.php), [DatabaseHealthTest.php](../../../tests/DatabaseHealthTest.php), [AssertDoctorReport.php](../../../tests/ci/AssertDoctorReport.php) |
-| Hook pemeriksaan plugin (`doctor_register_checks`) | [doctor_plugins.php](../../../doctor_plugins.php) | [PluginHooksTest.php](../../../tests/PluginHooksTest.php) |
-| Kemampuan diagnostik MCP (`abilities_register`) | [doctor_abilities.php](../../../doctor_abilities.php) | [AbilitiesTest.php](../../../tests/AbilitiesTest.php) |
-| Akses berbasis peran dan laporan web yang disunting | [doctor_access.php](../../../doctor_access.php), [doctor_web.php](../../../doctor_web.php) | [AccessTest.php](../../../tests/AccessTest.php), [WebAccessTest.php](../../../tests/WebAccessTest.php) |
-| Investigasi gejala terpandu | [doctor_diagnosis.php](../../../doctor_diagnosis.php) | [DiagnosisTest.php](../../../tests/DiagnosisTest.php) |
-| Kesegaran RRD dan penanganan penulisan tertunda | [doctor_rrd.php](../../../doctor_rrd.php) | [RrdFreshnessTest.php](../../../tests/RrdFreshnessTest.php) |
-| Pratinjau perbaikan, riwayat audit, dan peringatan yang diterima | [doctor_workflows.php](../../../doctor_workflows.php), [doctor_web.php](../../../doctor_web.php) | [WorkflowTest.php](../../../tests/WorkflowTest.php) |
-| Pemeriksaan terjadwal dan transisi peringatan | [doctor_scheduling.php](../../../doctor_scheduling.php) | [DoctorFunctionsTest.php](../../../tests/DoctorFunctionsTest.php), [WorkflowTest.php](../../../tests/WorkflowTest.php) |
+| Pemeriksaan diagnostik dan ID laporan yang stabil | [doctor_functions.php](../../../doctor_functions.php) | [doctor_functions_test.php](../../../tests/doctor_functions_test.php), [database_health_test.php](../../../tests/database_health_test.php), [AssertDoctorReport.php](../../../tests/ci/AssertDoctorReport.php) |
+| Hook pemeriksaan plugin (`doctor_register_checks`) | [doctor_plugins.php](../../../doctor_plugins.php) | [plugin_hooks_test.php](../../../tests/plugin_hooks_test.php) |
+| Kemampuan diagnostik MCP (`abilities_register`) | [doctor_abilities.php](../../../doctor_abilities.php) | [abilities_test.php](../../../tests/abilities_test.php) |
+| Akses berbasis peran dan laporan web yang disunting | [doctor_access.php](../../../doctor_access.php), [doctor_web.php](../../../doctor_web.php) | [access_test.php](../../../tests/access_test.php), [web_access_test.php](../../../tests/web_access_test.php) |
+| Investigasi gejala terpandu | [doctor_diagnosis.php](../../../doctor_diagnosis.php) | [diagnosis_test.php](../../../tests/diagnosis_test.php) |
+| Kesegaran RRD dan penanganan penulisan tertunda | [doctor_rrd.php](../../../doctor_rrd.php) | [rrd_freshness_test.php](../../../tests/rrd_freshness_test.php) |
+| Pratinjau perbaikan, riwayat audit, dan peringatan yang diterima | [doctor_workflows.php](../../../doctor_workflows.php), [doctor_web.php](../../../doctor_web.php) | [workflow_test.php](../../../tests/workflow_test.php) |
+| Pemeriksaan terjadwal dan transisi peringatan | [doctor_scheduling.php](../../../doctor_scheduling.php) | [doctor_functions_test.php](../../../tests/doctor_functions_test.php), [workflow_test.php](../../../tests/workflow_test.php) |
 
 Referensi ini mengidentifikasi implementasi dan cakupan pengujian; referensi ini tidak
 menyatakan bahwa setiap tugas CI telah lulus untuk revisi saat ini. Periksa eksekusi
