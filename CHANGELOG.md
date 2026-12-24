@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Sign release archives with a build attestation, so you can check that the release workflow built them.
 - Link the quick start from the README and correct the plugin menu name in all languages.
 
 ## 0.7.2 - 2026-12-24
