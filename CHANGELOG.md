@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.2 - 2026-12-24
+
 - Keep PHP notices out of report output. A notice from Cacti or a plugin could make web checks fail with an invalid report when the PHP CLI had no `php.ini`.
 - Add a quick start guide in `docs/quick-start.md`.
 
