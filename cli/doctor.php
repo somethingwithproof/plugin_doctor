@@ -53,6 +53,7 @@ if (isset($options['scheduled'])) {
 	}
 	$outcome = doctor_process($arguments, 120);
 	print $outcome['stdout'];
+	fwrite(STDERR, $outcome['stderr']);
 	if ($outcome['error'] !== '' || $outcome['code'] !== 0) {
 		fwrite(STDERR, ($outcome['error'] !== '' ? $outcome['error'] : 'Doctor scheduled worker failed. Check the Cacti log.') . PHP_EOL);
 	}
