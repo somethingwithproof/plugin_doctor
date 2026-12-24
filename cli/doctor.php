@@ -34,6 +34,12 @@ if (!is_file($cactiBase . '/include/cli_check.php')) {
 	exit(2);
 }
 
+// Without a php.ini, PHP prints notices to standard output. One notice from Cacti
+// would corrupt JSON, Prometheus and monitoring output, so send them to standard error.
+if (in_array(strtolower((string) ini_get('display_errors')), ['1', 'on', 'yes', 'true', 'stdout'], true)) {
+	ini_set('display_errors', 'stderr');
+}
+
 $options = getopt('', ['json', 'format:', 'bundle:', 'debug-info', 'scheduled', 'scheduled-worker', 'due', 'retry-alerts', 'alerts-only', 'repair:', 'preview', 'symptom:', 'yes', 'help']);
 
 // Supervise bootstrap too: a stalled connection must not leave a worker forever.
@@ -47,6 +53,7 @@ if (isset($options['scheduled'])) {
 	}
 	$outcome = doctor_process($arguments, 120);
 	print $outcome['stdout'];
+	fwrite(STDERR, $outcome['stderr']);
 	if ($outcome['error'] !== '' || $outcome['code'] !== 0) {
 		fwrite(STDERR, ($outcome['error'] !== '' ? $outcome['error'] : 'Doctor scheduled worker failed. Check the Cacti log.') . PHP_EOL);
 	}

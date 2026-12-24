@@ -381,6 +381,16 @@ jobs:
         run: php plugins/doctor/tests/ci/AssertVisibleDevices.php
         working-directory: cacti
 
+      - name: Verify PHP notices stay out of report output
+        run: |
+          cp include/config.php "$RUNNER_TEMP/config.php"
+          printf '\ntrigger_error("Doctor CI notice", E_USER_WARNING);\n' >> include/config.php
+          php -d display_errors=1 -d error_reporting=-1 plugins/doctor/cli/doctor.php --json > doctor-notice.json 2> "$RUNNER_TEMP/doctor-notice.txt" || test "$?" -eq 1
+          cp "$RUNNER_TEMP/config.php" include/config.php
+          grep -q 'Doctor CI notice' "$RUNNER_TEMP/doctor-notice.txt"
+          php plugins/doctor/tests/ci/AssertDoctorReport.php doctor-notice.json database.connection=pass
+        working-directory: cacti
+
       - name: Verify controlled failures and recovery
         env:
           BASELINE_EXIT: ${{ matrix.baseline_exit }}
