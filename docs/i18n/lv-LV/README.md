@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: c03153e26c8ffe6f9e99dfa3fb8cd914f0fa3a496a287b4553d697b6cee1df13 -->
+<!-- Source: README.md; SHA256: 67939adf2cf06c829d94625d63fed6cca6a2e9637640a2640f50cc6ec55b6737 -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
@@ -104,6 +104,8 @@ Versijas atbilst SemVer un sakrīt ar spraudņa failu `INFO`. Versijas izvēli, 
 
 ## Instalēšana
 
+[Quick start (English)](https://github.com/somethingwithproof/plugin_doctor/blob/develop/docs/quick-start.md)
+
 Lejupielādējiet `doctor-VERSION.tar.gz` vai `doctor-VERSION.zip` un `SHA256SUMS` no [GitHub Releases](https://github.com/somethingwithproof/plugin_doctor/releases). Pārbaudiet arhīva SHA-256 kontrolsummu, pēc tam izvelciet tā direktoriju `doctor/` Cacti direktorijā `plugins/`. Tās ir instalējamās pakotnes; GitHub automātiskajiem pirmkoda arhīviem ir cits direktorija nosaukums. Lai palaistu nepublicētu kodu no `develop`, instalējiet no pirmkoda klona.
 
 Pirmkoda instalēšanai:
@@ -115,7 +117,7 @@ cd /path/to/cacti/plugins
 git clone https://github.com/somethingwithproof/plugin_doctor.git doctor
 ```
 
-Instalējiet un iespējojiet **Cacti Doctor** sadaļā **Konfigurācija > Spraudņu pārvaldība**, pēc tam ar Cacti lietotāju vai grupu atļaujām piešķiriet **Doctor skatītājs**, **Doctor operators** vai **Doctor administrators** apgabalu. Esošās **Cacti Doctor** piešķirtās tiesības pēc jaunināšanas saglabā administratora piekļuvi. Pārskats parādās sadaļā **Utilītas > Cacti Doctor**.
+Instalējiet un iespējojiet **Cacti Doctor** sadaļā **Konfigurācija > Plugins**, pēc tam ar Cacti lietotāju vai grupu atļaujām piešķiriet **Doctor skatītājs**, **Doctor operators** vai **Doctor administrators** apgabalu. Esošās **Cacti Doctor** piešķirtās tiesības pēc jaunināšanas saglabā administratora piekļuvi. Pārskats parādās sadaļā **Utilītas > Cacti Doctor**.
 
 ## Valodas
 
