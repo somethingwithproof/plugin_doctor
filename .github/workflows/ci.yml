@@ -377,6 +377,10 @@ jobs:
             database.thread_cache=warn database.slow_queries=warn database.redo_log_waits=warn
         working-directory: cacti
 
+      - name: Verify the web page's device query
+        run: php plugins/doctor/tests/ci/AssertVisibleDevices.php
+        working-directory: cacti
+
       - name: Verify controlled failures and recovery
         env:
           BASELINE_EXIT: ${{ matrix.baseline_exit }}
