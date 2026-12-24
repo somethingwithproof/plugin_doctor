@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: 6e43b703e7be664538675fc19221d8a4e3de2338ea6d60947818dfa5abe74b79 -->
+<!-- Source: README.md; SHA256: c03153e26c8ffe6f9e99dfa3fb8cd914f0fa3a496a287b4553d697b6cee1df13 -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
@@ -56,14 +56,14 @@ Cacti کے مسائل عام طور پر علامات کی صورت میں سا�
 
 | رویہ | نفاذ | اس ریپوزٹری میں ٹیسٹ کے شواہد |
 |---|---|---|
-| تشخیصی جانچ اور مستحکم رپورٹ IDs | [doctor_functions.php](../../../doctor_functions.php) | [DoctorFunctionsTest.php](../../../tests/DoctorFunctionsTest.php), [DatabaseHealthTest.php](../../../tests/DatabaseHealthTest.php), [AssertDoctorReport.php](../../../tests/ci/AssertDoctorReport.php) |
-| پلگ ان چیک ہُک (`doctor_register_checks`) | [doctor_plugins.php](../../../doctor_plugins.php) | [PluginHooksTest.php](../../../tests/PluginHooksTest.php) |
-| MCP تشخیصی صلاحیتیں (`abilities_register`) | [doctor_abilities.php](../../../doctor_abilities.php) | [AbilitiesTest.php](../../../tests/AbilitiesTest.php) |
-| کردار پر مبنی رسائی اور حساس معلومات سے پاک ویب رپورٹس | [doctor_access.php](../../../doctor_access.php), [doctor_web.php](../../../doctor_web.php) | [AccessTest.php](../../../tests/AccessTest.php), [WebAccessTest.php](../../../tests/WebAccessTest.php) |
-| علامات کی رہنمائی شدہ تحقیقات | [doctor_diagnosis.php](../../../doctor_diagnosis.php) | [DiagnosisTest.php](../../../tests/DiagnosisTest.php) |
-| RRD تازگی اور مؤخر شدہ تحریر کی ہینڈلنگ | [doctor_rrd.php](../../../doctor_rrd.php) | [RrdFreshnessTest.php](../../../tests/RrdFreshnessTest.php) |
-| مرمت کے پیش منظر، آڈٹ کی تاریخ، اور منظور شدہ انتباہات | [doctor_workflows.php](../../../doctor_workflows.php), [doctor_web.php](../../../doctor_web.php) | [WorkflowTest.php](../../../tests/WorkflowTest.php) |
-| شیڈول کردہ جانچ اور الرٹ کی تبدیلیاں | [doctor_scheduling.php](../../../doctor_scheduling.php) | [DoctorFunctionsTest.php](../../../tests/DoctorFunctionsTest.php), [WorkflowTest.php](../../../tests/WorkflowTest.php) |
+| تشخیصی جانچ اور مستحکم رپورٹ IDs | [doctor_functions.php](../../../doctor_functions.php) | [doctor_functions_test.php](../../../tests/doctor_functions_test.php), [database_health_test.php](../../../tests/database_health_test.php), [AssertDoctorReport.php](../../../tests/ci/AssertDoctorReport.php) |
+| پلگ ان چیک ہُک (`doctor_register_checks`) | [doctor_plugins.php](../../../doctor_plugins.php) | [plugin_hooks_test.php](../../../tests/plugin_hooks_test.php) |
+| MCP تشخیصی صلاحیتیں (`abilities_register`) | [doctor_abilities.php](../../../doctor_abilities.php) | [abilities_test.php](../../../tests/abilities_test.php) |
+| کردار پر مبنی رسائی اور حساس معلومات سے پاک ویب رپورٹس | [doctor_access.php](../../../doctor_access.php), [doctor_web.php](../../../doctor_web.php) | [access_test.php](../../../tests/access_test.php), [web_access_test.php](../../../tests/web_access_test.php) |
+| علامات کی رہنمائی شدہ تحقیقات | [doctor_diagnosis.php](../../../doctor_diagnosis.php) | [diagnosis_test.php](../../../tests/diagnosis_test.php) |
+| RRD تازگی اور مؤخر شدہ تحریر کی ہینڈلنگ | [doctor_rrd.php](../../../doctor_rrd.php) | [rrd_freshness_test.php](../../../tests/rrd_freshness_test.php) |
+| مرمت کے پیش منظر، آڈٹ کی تاریخ، اور منظور شدہ انتباہات | [doctor_workflows.php](../../../doctor_workflows.php), [doctor_web.php](../../../doctor_web.php) | [workflow_test.php](../../../tests/workflow_test.php) |
+| شیڈول کردہ جانچ اور الرٹ کی تبدیلیاں | [doctor_scheduling.php](../../../doctor_scheduling.php) | [doctor_functions_test.php](../../../tests/doctor_functions_test.php), [workflow_test.php](../../../tests/workflow_test.php) |
 
 یہ حوالہ جات نفاذ اور ٹیسٹ کوریج کی نشاندہی کرتے ہیں؛ یہ اس بات کی ضمانت نہیں دیتے کہ موجودہ نظرثانی کے لیے ہر CI جاب کامیاب رہی ہے۔ جس نظرثانی کو آپ تعینات کرنے کا ارادہ رکھتے ہیں اس کے لیے ورک فلو رن کی جانچ کریں۔
 

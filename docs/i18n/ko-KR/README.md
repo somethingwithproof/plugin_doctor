@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: 6e43b703e7be664538675fc19221d8a4e3de2338ea6d60947818dfa5abe74b79 -->
+<!-- Source: README.md; SHA256: c03153e26c8ffe6f9e99dfa3fb8cd914f0fa3a496a287b4553d697b6cee1df13 -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
@@ -56,14 +56,14 @@ Cacti 문제는 보통 빈 그래프, 중지된 폴러(poller), 설치되지 않
 
 | 동작 | 구현 | 이 저장소의 테스트 근거 |
 |---|---|---|
-| 진단 검사 및 고정 보고서 ID | [doctor_functions.php](../../../doctor_functions.php) | [DoctorFunctionsTest.php](../../../tests/DoctorFunctionsTest.php), [DatabaseHealthTest.php](../../../tests/DatabaseHealthTest.php), [AssertDoctorReport.php](../../../tests/ci/AssertDoctorReport.php) |
-| 플러그인 검사 훅 (`doctor_register_checks`) | [doctor_plugins.php](../../../doctor_plugins.php) | [PluginHooksTest.php](../../../tests/PluginHooksTest.php) |
-| MCP 진단 기능 (`abilities_register`) | [doctor_abilities.php](../../../doctor_abilities.php) | [AbilitiesTest.php](../../../tests/AbilitiesTest.php) |
-| 역할 범위별 접근 제어 및 민감 정보가 제거된 웹 보고서 | [doctor_access.php](../../../doctor_access.php), [doctor_web.php](../../../doctor_web.php) | [AccessTest.php](../../../tests/AccessTest.php), [WebAccessTest.php](../../../tests/WebAccessTest.php) |
-| 안내형 증상 조사 | [doctor_diagnosis.php](../../../doctor_diagnosis.php) | [DiagnosisTest.php](../../../tests/DiagnosisTest.php) |
-| RRD 최신성 및 지연 쓰기 처리 | [doctor_rrd.php](../../../doctor_rrd.php) | [RrdFreshnessTest.php](../../../tests/RrdFreshnessTest.php) |
-| 복구 미리보기, 감사 이력 및 허용된 경고 | [doctor_workflows.php](../../../doctor_workflows.php), [doctor_web.php](../../../doctor_web.php) | [WorkflowTest.php](../../../tests/WorkflowTest.php) |
-| 예약 검사 및 알림 상태 전환 | [doctor_scheduling.php](../../../doctor_scheduling.php) | [DoctorFunctionsTest.php](../../../tests/DoctorFunctionsTest.php), [WorkflowTest.php](../../../tests/WorkflowTest.php) |
+| 진단 검사 및 고정 보고서 ID | [doctor_functions.php](../../../doctor_functions.php) | [doctor_functions_test.php](../../../tests/doctor_functions_test.php), [database_health_test.php](../../../tests/database_health_test.php), [AssertDoctorReport.php](../../../tests/ci/AssertDoctorReport.php) |
+| 플러그인 검사 훅 (`doctor_register_checks`) | [doctor_plugins.php](../../../doctor_plugins.php) | [plugin_hooks_test.php](../../../tests/plugin_hooks_test.php) |
+| MCP 진단 기능 (`abilities_register`) | [doctor_abilities.php](../../../doctor_abilities.php) | [abilities_test.php](../../../tests/abilities_test.php) |
+| 역할 범위별 접근 제어 및 민감 정보가 제거된 웹 보고서 | [doctor_access.php](../../../doctor_access.php), [doctor_web.php](../../../doctor_web.php) | [access_test.php](../../../tests/access_test.php), [web_access_test.php](../../../tests/web_access_test.php) |
+| 안내형 증상 조사 | [doctor_diagnosis.php](../../../doctor_diagnosis.php) | [diagnosis_test.php](../../../tests/diagnosis_test.php) |
+| RRD 최신성 및 지연 쓰기 처리 | [doctor_rrd.php](../../../doctor_rrd.php) | [rrd_freshness_test.php](../../../tests/rrd_freshness_test.php) |
+| 복구 미리보기, 감사 이력 및 허용된 경고 | [doctor_workflows.php](../../../doctor_workflows.php), [doctor_web.php](../../../doctor_web.php) | [workflow_test.php](../../../tests/workflow_test.php) |
+| 예약 검사 및 알림 상태 전환 | [doctor_scheduling.php](../../../doctor_scheduling.php) | [doctor_functions_test.php](../../../tests/doctor_functions_test.php), [workflow_test.php](../../../tests/workflow_test.php) |
 
 이 참조는 구현 위치와 테스트 범위를 나타내며, 현재 리비전에 대해 모든 CI 작업이 통과했음을 의미하지는 않습니다. 배포하려는 리비전의 워크플로 실행 결과를 확인하세요.
 
