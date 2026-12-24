@@ -28,7 +28,7 @@ php cli/plugin_manage.php --plugin=doctor --install --enable
 ```
 
 If your Cacti version has no `cli/plugin_manage.php`, install and enable
-**Cacti Doctor** under **Configuration > Plugin Management** instead.
+**Cacti Doctor** under **Configuration > Plugins** instead.
 
 ## 3. Run the first report
 
@@ -38,7 +38,8 @@ Run this from the Cacti folder as the Cacti poller user, not as root:
 php plugins/doctor/cli/doctor.php
 ```
 
-Each line shows one check as `PASS`, `WARN` or `FAIL`, with what Doctor found:
+Each line shows one check as `PASS`, `WARN` or `FAIL`, with what Doctor found.
+Checks added by other plugins can also show `INFO`:
 
 ```text
 PASS  [Cacti] Supported Cacti version - Detected 1.2.31; Doctor requires Cacti 1.2.20 or newer.
