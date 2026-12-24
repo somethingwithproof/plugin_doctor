@@ -136,8 +136,12 @@ development dependencies, tests, workflow files, and untracked files are exclude
 GitHub's automatically generated source archives are not the installable packages.
 
 Releases after 0.7.2 also have a signed build attestation, which shows that this
-repository's release workflow built the archive. To check one, run
-`gh attestation verify FILE --repo somethingwithproof/plugin_doctor`.
+repository's release workflow built the archive. To check one:
+
+```console
+gh attestation verify FILE --repo somethingwithproof/plugin_doctor \
+  --signer-workflow somethingwithproof/plugin_doctor/.github/workflows/release.yml
+```
 
 For a local preview using Python 3.10 or newer, start at the repository root.
 Choose an unused output directory in `output`. The commands read the version
