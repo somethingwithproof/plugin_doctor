@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a quick start guide in `docs/quick-start.md`.
+
 ## 0.7.1 - 2026-12-22
 
 - Refresh the installed Doctor version in Cacti after an enabled upgrade completes. Retry incomplete hook registration without changing existing realm grants.
