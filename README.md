@@ -109,6 +109,8 @@ contents, checksums, and rollback instructions.
 
 ## Installation
 
+New to Doctor? Follow the [quick start](https://github.com/somethingwithproof/plugin_doctor/blob/develop/docs/quick-start.md).
+
 Download `doctor-VERSION.tar.gz` or `doctor-VERSION.zip` and `SHA256SUMS` from
 [GitHub Releases](https://github.com/somethingwithproof/plugin_doctor/releases).
 Verify the archive's SHA-256 checksum, then extract its `doctor/` directory into
@@ -125,7 +127,7 @@ cd /path/to/cacti/plugins
 git clone https://github.com/somethingwithproof/plugin_doctor.git doctor
 ```
 
-Install and enable **Cacti Doctor** from **Configuration > Plugin Management**, then grant a **Doctor Viewer**, **Doctor Operator**, or **Doctor Administrator** realm through Cacti user or group permissions. Existing **Cacti Doctor** grants retain Administrator access after upgrade. The report appears under **Utilities > Cacti Doctor**.
+Install and enable **Cacti Doctor** from **Configuration > Plugins**, then grant a **Doctor Viewer**, **Doctor Operator**, or **Doctor Administrator** realm through Cacti user or group permissions. Existing **Cacti Doctor** grants retain Administrator access after upgrade. The report appears under **Utilities > Cacti Doctor**.
 
 ## Languages
 

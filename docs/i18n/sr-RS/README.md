@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: c03153e26c8ffe6f9e99dfa3fb8cd914f0fa3a496a287b4553d697b6cee1df13 -->
+<!-- Source: README.md; SHA256: 67939adf2cf06c829d94625d63fed6cca6a2e9637640a2640f50cc6ec55b6737 -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
@@ -104,6 +104,8 @@ Cacti Doctor је додатак за Cacti који у једном прола�
 
 ## Инсталација
 
+[Quick start (English)](https://github.com/somethingwithproof/plugin_doctor/blob/develop/docs/quick-start.md)
+
 Преузмите `doctor-VERSION.tar.gz` или `doctor-VERSION.zip` и `SHA256SUMS` са [GitHub Releases](https://github.com/somethingwithproof/plugin_doctor/releases). Проверите SHA-256 контролни збир архиве, затим распакујте њен директоријум `doctor/` у Cacti директоријум `plugins/`. То су инсталациони пакети; аутоматске изворне архиве на GitHub-у имају другачије име директоријума. За покретање необјављеног рада са гране `develop`, инсталирајте из изворног репозиторијума.
 
 За инсталацију из изворног кода:
@@ -115,7 +117,7 @@ cd /path/to/cacti/plugins
 git clone https://github.com/somethingwithproof/plugin_doctor.git doctor
 ```
 
-Инсталирајте и омогућите **Cacti Doctor** из менија **Конфигурација > Управљање додацима**, а затим доделите област **Doctor Прегледач**, **Doctor Оператер** или **Doctor Администратор** путем Cacti дозвола за кориснике или групе. Постојеће дозволе за **Cacti Doctor** задржавају администраторски приступ након надоградње. Извештај се приказује под **Алати > Cacti Doctor**.
+Инсталирајте и омогућите **Cacti Doctor** из менија **Конфигурација > Plugins**, а затим доделите област **Doctor Прегледач**, **Doctor Оператер** или **Doctor Администратор** путем Cacti дозвола за кориснике или групе. Постојеће дозволе за **Cacti Doctor** задржавају администраторски приступ након надоградње. Извештај се приказује под **Алати > Cacti Doctor**.
 
 ## Језици
 

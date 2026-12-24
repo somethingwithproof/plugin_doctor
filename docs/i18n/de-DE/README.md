@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: c03153e26c8ffe6f9e99dfa3fb8cd914f0fa3a496a287b4553d697b6cee1df13 -->
+<!-- Source: README.md; SHA256: 67939adf2cf06c829d94625d63fed6cca6a2e9637640a2640f50cc6ec55b6737 -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](../ta-IN/README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
@@ -105,6 +105,8 @@ Die Versionsnummern folgen SemVer und stimmen mit der Datei `INFO` des Plugins �
 
 ## Installation
 
+[Quick start (English)](https://github.com/somethingwithproof/plugin_doctor/blob/develop/docs/quick-start.md)
+
 Laden Sie `doctor-VERSION.tar.gz` oder `doctor-VERSION.zip` sowie `SHA256SUMS` von
 [GitHub Releases](https://github.com/somethingwithproof/plugin_doctor/releases) herunter.
 Überprüfen Sie die SHA-256-Prüfsumme des Archivs und entpacken Sie anschließend das darin enthaltene Verzeichnis `doctor/` in das Verzeichnis `plugins/` von Cacti. Dies sind die installierbaren Pakete; die automatisch von GitHub erzeugten Quellcode-Archive verwenden einen anderen Verzeichnisnamen. Um unveröffentlichte Änderungen aus `develop` auszuführen, installieren Sie das Plugin aus einem Quellcode-Checkout.
@@ -118,7 +120,7 @@ cd /path/to/cacti/plugins
 git clone https://github.com/somethingwithproof/plugin_doctor.git doctor
 ```
 
-Installieren und aktivieren Sie **Cacti Doctor** unter **Konfiguration > Plugin-Verwaltung** und weisen Sie anschließend über die Cacti-Benutzer- oder Gruppenberechtigungen den Bereich **Doctor Viewer**, **Doctor Operator** oder **Doctor Administrator** zu. Bestehende **Cacti Doctor**-Berechtigungen behalten nach einem Upgrade den Administrator-Zugriff. Der Bericht erscheint unter **Werkzeuge > Cacti Doctor**.
+Installieren und aktivieren Sie **Cacti Doctor** unter **Konfiguration > Plugins** und weisen Sie anschließend über die Cacti-Benutzer- oder Gruppenberechtigungen den Bereich **Doctor Viewer**, **Doctor Operator** oder **Doctor Administrator** zu. Bestehende **Cacti Doctor**-Berechtigungen behalten nach einem Upgrade den Administrator-Zugriff. Der Bericht erscheint unter **Werkzeuge > Cacti Doctor**.
 
 ## Sprachen
 

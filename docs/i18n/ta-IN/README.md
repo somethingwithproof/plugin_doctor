@@ -1,4 +1,4 @@
-<!-- Source: README.md; SHA256: c03153e26c8ffe6f9e99dfa3fb8cd914f0fa3a496a287b4553d697b6cee1df13 -->
+<!-- Source: README.md; SHA256: 67939adf2cf06c829d94625d63fed6cca6a2e9637640a2640f50cc6ec55b6737 -->
 
 <!-- translations:start -->
 [English](../../../README.md) | [简体中文](../zh-CN/README.md) | [हिन्दी](../hi-IN/README.md) | [Español (España)](../es-ES/README.md) | [Español (Latinoamérica)](../es-419/README.md) | [العربية (السعودية)](../ar-SA/README.md) | [Afrikaans](../af-ZA/README.md) | [አማርኛ](../am-ET/README.md) | [العربية (مصر)](../ar-EG/README.md) | [العربية (المغرب)](../ar-MA/README.md) | [Български](../bg-BG/README.md) | [বাংলা](../bn-BD/README.md) | [Bosanski](../bs-BA/README.md) | [Deutsch](../de-DE/README.md) | [Ελληνικά](../el-GR/README.md) | [فارسی](../fa-IR/README.md) | [Filipino](../fil-PH/README.md) | [Français](../fr-FR/README.md) | [Français (Maroc)](../fr-MA/README.md) | [Français (Sénégal)](../fr-SN/README.md) | [Hausa](../ha-NG/README.md) | [עברית](../he-IL/README.md) | [Hrvatski](../hr-HR/README.md) | [Bahasa Indonesia](../id-ID/README.md) | [Igbo](../ig-NG/README.md) | [Italiano](../it-IT/README.md) | [日本語](../ja-JP/README.md) | [ქართული](../ka-GE/README.md) | [한국어](../ko-KR/README.md) | [Latviešu](../lv-LV/README.md) | [Malagasy](../mg-MG/README.md) | [मराठी](../mr-IN/README.md) | [Bahasa Melayu](../ms-MY/README.md) | [Nederlands](../nl-NL/README.md) | [Polski](../pl-PL/README.md) | [Português (Brasil)](../pt-BR/README.md) | [Português (Portugal)](../pt-PT/README.md) | [Русский](../ru-RU/README.md) | [Kinyarwanda](../rw-RW/README.md) | [Soomaali](../so-SO/README.md) | [Српски](../sr-RS/README.md) | [Svenska](../sv-SE/README.md) | [Kiswahili](../sw-KE/README.md) | [தமிழ்](README.md) | [తెలుగు](../te-IN/README.md) | [ไทย](../th-TH/README.md) | [Türkçe](../tr-TR/README.md) | [Українська](../uk-UA/README.md) | [اردو](../ur-PK/README.md) | [Tiếng Việt](../vi-VN/README.md) | [isiXhosa](../xh-ZA/README.md) | [Yorùbá](../yo-NG/README.md) | [繁體中文](../zh-TW/README.md) | [isiZulu](../zu-ZA/README.md)
@@ -104,6 +104,8 @@ Doctor-இன் உள்ளார்ந்த PHP பகுப்பாய்�
 
 ## நிறுவல்
 
+[Quick start (English)](https://github.com/somethingwithproof/plugin_doctor/blob/develop/docs/quick-start.md)
+
 [GitHub வெளியீடுகள்](https://github.com/somethingwithproof/plugin_doctor/releases) பக்கத்திலிருந்து `doctor-VERSION.tar.gz` அல்லது `doctor-VERSION.zip` மற்றும் `SHA256SUMS` ஆகியவற்றைப் பதிவிறக்கவும். காப்பகத்தின் SHA-256 செக்சம்மைச் சரிபார்த்து, பின்னர் அதன் `doctor/` கோப்பகத்தை Cacti-இன் `plugins/` கோப்பகத்திற்குள் பிரித்தெடுக்கவும். இவை நிறுவக்கூடிய தொகுப்புகள் ஆகும்; GitHub-இன் தானியங்கி மூலக் காப்பகங்கள் வேறு கோப்பகப் பெயரைக் கொண்டிருக்கும். `develop` கிளையிலிருந்து வெளியிடப்படாத பணிகளை இயக்க, மூலக் குறியீடு பதிவிறக்கத்திலிருந்து நிறுவவும்.
 
 மூலக் குறியீடு பதிவிறக்கங்களுக்கு:
@@ -115,7 +117,7 @@ cd /path/to/cacti/plugins
 git clone https://github.com/somethingwithproof/plugin_doctor.git doctor
 ```
 
-**கட்டமைப்பு > செருகுநிரல் மேலாண்மை** என்பதிலிருந்து **Cacti Doctor** ஐ நிறுவி இயக்கவும், பின்னர் Cacti பயனர் அல்லது குழு அனுமதிகள் மூலம் **Doctor பார்வையாளர்**, **Doctor இயக்குநர்**, அல்லது **Doctor நிர்வாகி** ஆட்சிப் பகுதியை வழங்கவும். ஏற்கனவே உள்ள **Cacti Doctor** அனுமதிகள் மேம்படுத்தலுக்குப் பிறகும் நிர்வாகி அணுகலைத் தக்கவைக்கும். அறிக்கை **பயன்பாடுகள் > Cacti Doctor** என்பதன் கீழ் தோன்றும்.
+**கட்டமைப்பு > Plugins** என்பதிலிருந்து **Cacti Doctor** ஐ நிறுவி இயக்கவும், பின்னர் Cacti பயனர் அல்லது குழு அனுமதிகள் மூலம் **Doctor பார்வையாளர்**, **Doctor இயக்குநர்**, அல்லது **Doctor நிர்வாகி** ஆட்சிப் பகுதியை வழங்கவும். ஏற்கனவே உள்ள **Cacti Doctor** அனுமதிகள் மேம்படுத்தலுக்குப் பிறகும் நிர்வாகி அணுகலைத் தக்கவைக்கும். அறிக்கை **பயன்பாடுகள் > Cacti Doctor** என்பதன் கீழ் தோன்றும்.
 
 ## மொழிகள்
 
