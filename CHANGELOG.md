@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep PHP notices out of report output. A notice from Cacti or a plugin could make web checks fail with an invalid report when the PHP CLI had no `php.ini`.
+
 ## 0.7.1 - 2026-12-22
 
 - Refresh the installed Doctor version in Cacti after an enabled upgrade completes. Retry incomplete hook registration without changing existing realm grants.
