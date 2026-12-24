@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Link the quick start from the README and correct the plugin menu name in all languages.
+
 ## 0.7.2 - 2026-12-24
 
 - Keep PHP notices out of report output. A notice from Cacti or a plugin could make web checks fail with an invalid report when the PHP CLI had no `php.ini`.
