@@ -51,10 +51,11 @@ Cacti.
 
 ## 4. Open the web page
 
-Give your user a Doctor permission under Cacti's user or group permissions, then
-open **Utilities > Cacti Doctor** and select **Run diagnostic checks**. The page
-has no report until you do. [Access levels](../README.md#access-levels)
-explains the three permissions.
+Give your user the **Doctor Operator** or **Doctor Administrator** permission
+under Cacti's user or group permissions, then open **Utilities > Cacti Doctor**
+and select **Run diagnostic checks**. The page has no report until you do.
+A **Doctor Viewer** sees only the results of scheduled checks.
+[Access levels](../README.md#access-levels) explains the three permissions.
 
 ## Next steps
 

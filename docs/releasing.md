@@ -23,7 +23,7 @@ Before 1.0:
   outages last and no query errors. CI covers the order and the query, but only
   as `admin`.
 - Resolve [#59](https://github.com/somethingwithproof/plugin_doctor/issues/59).
-  Since 0.7.2, Doctor says why it refuses the configured PHP binary. The reporter's
+  Since 0.7.0, Doctor says why it refuses the configured PHP binary. The reporter's
   web server runs PHP as root, which Doctor does not support.
 
 ## Rehearse an upgrade and rollback
