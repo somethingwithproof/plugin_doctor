@@ -15,13 +15,16 @@ changelog. Never move an existing release tag or replace published assets.
 
 ## Roadmap
 
-Before 1.0, verify the two reported diagnostic failures on supported Cacti
-versions. For [#59](https://github.com/somethingwithproof/plugin_doctor/issues/59),
-verify that an operator sees the reason when Doctor refuses the configured
-PHP binary and that the same reason appears in the Cacti log. For [#60](https://github.com/somethingwithproof/plugin_doctor/issues/60),
-run checks as a Doctor Operator with limited device access and select
-**Polling is slow**. Confirm that the device report lists only permitted
-devices, with undated outages last and no query errors.
+Before 1.0:
+
+- Verify Doctor with an account that can see only some devices. Run the checks as
+  a Doctor Operator with limited device access and select **Polling is slow**.
+  Confirm that the device report lists only permitted devices, with undated
+  outages last and no query errors. CI covers the order and the query, but only
+  as `admin`.
+- Resolve [#59](https://github.com/somethingwithproof/plugin_doctor/issues/59).
+  Since 0.7.2, Doctor says why it refuses the configured PHP binary. The reporter's
+  web server runs PHP as root, which Doctor does not support.
 
 ## Rehearse an upgrade and rollback
 
